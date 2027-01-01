@@ -1,6 +1,6 @@
 # Ant up! 🐜
 
-An ant colony game played in the browser, served by Django.
+An ant colony game played in the browser, served by Django: [ant-up.fr](https://ant-up.fr).
 
 The basic species is the dark ant, inspired by *Lasius niger* and a few others; amazon ants and thief ants can be played too. Your colony lives across several maps, visited one at a time:
 
@@ -60,7 +60,7 @@ On a server with Docker and `make`, whose ports 80 and 443 are open and to which
 
 ```sh
 git clone https://github.com/almarch/ant-up.git && cd ant-up/deploy
-# write your domain at the top of compose.yml
+# the domain, ant-up.fr, is at the top of compose.yml
 make cert     # once: the certificate, renewed by itself afterwards
 make up
 ```
