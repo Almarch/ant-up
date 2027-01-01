@@ -14,6 +14,7 @@ const { kind, unitTypes } = layout;
 const sun = kind !== 'interior';
 const props = document.getElementById('props');
 const deselect = document.getElementById('deselect');
+const idleButton = document.getElementById('idle');
 const laying = document.getElementById('laying');
 const workshop = document.getElementById('workshop');
 const fogButton = document.getElementById('fog');
@@ -63,6 +64,7 @@ async function refresh() {
   heirless = state.heirless;
   trial = state.trial;
   shortcuts = state.shortcuts;
+  idleButton.hidden = !state.resting;
   lockMajors();
   for (const [name, amount] of Object.entries(state.stocks)) {
     const stock = document.getElementById(name);
@@ -161,23 +163,24 @@ function hurry() {
   if (trial) note.textContent = `Give your queen an order: ${Math.max(0, Math.ceil(trial - gameTime()))} s left`;
 }
 
-/** Selects the ant followed from the previous instance. */
+/** Selects the ant followed from the previous instance, unless it has gone further meanwhile. */
 function welcome() {
   const ant = units.get(location.hash.slice('#ant='.length));
-  if (!ant) return;
   history.replaceState(null, '', location.pathname);
-  focusOn(ant);
+  if (ant) focusOn(ant);
 }
 
 /** Selects an ant wherever it is. */
-function join(id, instance) {
-  if (instance.id !== layout.id) enter(instance, id);
-  else focusOn(units.get(id));
+async function join(id, instance) {
+  if (instance.id !== layout.id) return enter(instance, id);
+  if (!units.has(id)) await refresh();   // it has just come in
+  if (units.has(id)) focusOn(units.get(id));
 }
 
 function focusOn(ant) {
   select(ant);
-  Object.assign(camera, { x: ant.x, y: ant.y, zoom: isThief(ant) ? 4 : 1.2 });
+  place(ant, gameTime(), 0);   // where it is by now, not where it set off
+  Object.assign(camera, { x: ant.sx, y: ant.sy, zoom: isThief(ant) ? 4 : 1.2 });
   moveCamera();
 }
 
@@ -907,7 +910,7 @@ laying.addEventListener('input', showSliders);
 paceSlider.addEventListener('change', () => post(units.get(selected), 'laying', { minutes: chosenPace() }));
 majorSlider.addEventListener('change', () => post(units.get(selected), 'laying', { majors: Number(majorSlider.value) }));
 
-document.getElementById('idle').addEventListener('click', async () => {
+idleButton.addEventListener('click', async () => {
   const { ant } = await (await fetch(`/api/idle/?after=${selected ?? ''}`)).json();
   if (ant) join(ant.id, ant.instance);
 });

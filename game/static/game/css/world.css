@@ -32,7 +32,7 @@ canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
   background: rgba(252, 247, 234, .9); border: 0; border-radius: 50%; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
 }
 #idle, #queen { top: 68px; }
-#queen { left: 92px; }
+#idle { left: 92px; }
 #wiki { left: auto; right: 16px; bottom: 16px; }
 #deselect { left: 50%; bottom: 22px; transform: translateX(-50%); }
 #workshop summary { list-style: none; }

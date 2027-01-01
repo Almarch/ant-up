@@ -60,23 +60,6 @@
     </span>
   </header>
   <p id="trial" role="status" hidden></p>
-  <button id="idle" title="Select an ant at rest, wherever it is" aria-label="Idle ant">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <g fill="none" stroke="#3f2d20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M24 44 18 50 14 59M28 45l-2 7 1 7M33 43l5 6 1 10"/>
-        <path d="M34 22 29 15 21 13M39 19 38 11 32 5" stroke-width="2"/>
-      </g>
-      <g fill="#6b4a33" stroke="#3f2d20" stroke-width="1.8">
-        <ellipse cx="13" cy="43" rx="10.5" ry="8" transform="rotate(-14 13 43)"/>
-        <ellipse cx="28" cy="40" rx="7.5" ry="5.5" transform="rotate(-28 28 40)"/>
-        <ellipse cx="39" cy="28" rx="9" ry="10.5" transform="rotate(38 39 28)"/>
-      </g>
-      <ellipse cx="41" cy="24" rx="3.6" ry="4.4" transform="rotate(38 41 24)" fill="#fff"/>
-      <circle cx="42.6" cy="22" r="2.1" fill="#160d07"/>
-      <path d="M47.5 10.5c0-9 13-8.5 12 .5-.6 5-6 5-6 10.5" fill="none" stroke="#d3261b" stroke-width="4.5" stroke-linecap="round"/>
-      <circle cx="53.5" cy="29" r="2.8" fill="#d3261b"/>
-    </svg>
-  </button>
   <button id="queen" title="Select the queen, wherever she is" aria-label="Queen">
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <g fill="none" stroke="#2a1b12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -95,6 +78,23 @@
       <circle cx="49.2" cy="31.6" r="1.5" fill="#160d07"/>
       <ellipse cx="50.5" cy="50" rx="5.5" ry="7" transform="rotate(14 50.5 50)" fill="#e3dcea" stroke="#76688a" stroke-width="1.8"/>
       <path d="M49.5 46.5q-1.5 2-1.5 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button id="idle" title="Select an ant at rest, wherever it is" aria-label="Idle ant" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="#3f2d20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 44 18 50 14 59M28 45l-2 7 1 7M33 43l5 6 1 10"/>
+        <path d="M34 22 29 15 21 13M39 19 38 11 32 5" stroke-width="2"/>
+      </g>
+      <g fill="#6b4a33" stroke="#3f2d20" stroke-width="1.8">
+        <ellipse cx="13" cy="43" rx="10.5" ry="8" transform="rotate(-14 13 43)"/>
+        <ellipse cx="28" cy="40" rx="7.5" ry="5.5" transform="rotate(-28 28 40)"/>
+        <ellipse cx="39" cy="28" rx="9" ry="10.5" transform="rotate(38 39 28)"/>
+      </g>
+      <ellipse cx="41" cy="24" rx="3.6" ry="4.4" transform="rotate(38 41 24)" fill="#fff"/>
+      <circle cx="42.6" cy="22" r="2.1" fill="#160d07"/>
+      <path d="M47.5 10.5c0-9 13-8.5 12 .5-.6 5-6 5-6 10.5" fill="none" stroke="#d3261b" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="53.5" cy="29" r="2.8" fill="#d3261b"/>
     </svg>
   </button>
   <a id="wiki" href="{% url 'doc' %}" target="ants-wiki" title="Open the wiki" aria-label="Wiki">

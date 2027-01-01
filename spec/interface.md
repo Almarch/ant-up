@@ -74,7 +74,7 @@ Thief ants count sugar and proteins with one decimal. A stock turns red at zero;
 | Button | What it does |
 | --- | --- |
 | A meadow with a flower, then −1, −2, −3 on darker and darker earth, one above the other at the top right | switch between the garden and the floors |
-| An ant looking up at a red question mark | selects a worker or a major at rest (no quest, no order, no load), wherever it is, and goes to it. Again for the next one |
+| An ant looking up at a red question mark | selects a worker or a major at rest (no quest, no order, no load), wherever it is, and goes to it. Again for the next one. Hidden while there is none |
 | The queen from the side, looking at her egg | selects the queen, and goes to her. Again for the next one, if there are several |
 | An open book, with an ant on its page, at the bottom right | opens the wiki in a tab beside the game |
 | A shovel | builds a room, or changes the use of one, underground |

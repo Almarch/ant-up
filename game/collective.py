@@ -501,9 +501,14 @@ def may_join(unit, quest, now):
     return idle(unit, now) and able(unit, quest.kind)
 
 
+def resting(player, now):
+    """Ants with nothing to do, one after the other."""
+    ants = player.units.filter(type__can_carry=True, quest=None).select_related('type', 'instance', 'room__type')
+    return (ant for ant in ants.order_by('pk') if idle(ant, now) and not ant.action and not ant.cargo
+            and (ant.arrives_at is None or strolling(ant)))
+
+
 def idle_ant(player, now, after):
     """First ant at rest after a given one, going round in circles."""
-    ants = player.units.filter(type__can_carry=True, quest=None).select_related('type', 'instance', 'room__type')
-    resting = [ant for ant in ants.order_by('pk') if idle(ant, now) and not ant.action and not ant.cargo
-               and (ant.arrives_at is None or strolling(ant))]
-    return next((ant for ant in resting if ant.pk > after), resting[0] if resting else None)
+    ants = list(resting(player, now))
+    return next((ant for ant in ants if ant.pk > after), ants[0] if ants else None)
