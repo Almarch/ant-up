@@ -2603,10 +2603,10 @@ class WorldTests(TestCase):
         Unit.objects.filter(pk=thief.pk).update(x=nursery.x, y=nursery.y, room=nursery)
         combat.look_out(0)
         self.assertFalse(Unit.objects.filter(action='fight', type__slug__in=('worker', 'major', 'thief_worker')).exists())
-        # An AI notices one visit out of three, once and for all.
+        # An AI notices one visit out of ten, once and for all.
         hunted = lambda: Unit.objects.filter(action='fight', target_unit=thief).exists()
         Player.objects.filter(pk=self.player.pk).update(ai=True)
-        for dice, expected in ((.5, False), (.1, True)):
+        for dice, expected in ((.5, False), (.05, True)):
             combat.visits.clear()
             for now, luck in enumerate((dice, 1 - dice)):
                 with patch('game.combat.random.random', return_value=luck):

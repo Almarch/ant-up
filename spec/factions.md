@@ -101,7 +101,7 @@ An anthill like any other, with the same rooms under the same rules: only its an
 ### Discretion
 
 - **Dark ants and amazons do not react to thief ants in their nest.** They strike back when they are attacked, and the player can attack them by right click.
-- **Colonies led by an [AI](ai.md) notice them, <b data-p="thief.noticed_by_ai" data-as="%">33 %</b> of the time**, and hunt them down: players are safer hosts. The chance is drawn once, when she comes into their rooms or galleries, and holds
+- **Colonies led by an [AI](ai.md) notice them, <b data-p="thief.noticed_by_ai" data-as="%">10 %</b> of the time**, and hunt them down: players are safer hosts. The chance is drawn once, when she comes into their rooms or galleries, and holds
   until she leaves. They give up once she is back in her own galleries, and she takes her chance again at the next visit.
 - **Thief ants attack other thief ants on sight**, in their own nest.
 - In their own rooms, they attack intruders by the same rules as dark ants: see [Combat](combat.md#who-attacks-whom).
