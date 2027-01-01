@@ -59,6 +59,7 @@ browser tab ── GET  /api/instances/<id>/state/  (every 400 ms) ──► vie
 | `views.py` | pages and JSON API; the first screen and the tokens; `current_player` tells whose token the browser holds, and answers 403 to anybody else |
 | `management/commands/new_world.py` | builds a new random world, where the first AIs land (`--if-empty`, `--reset`) |
 | `players.py` | places, tokens, arrivals, and how a colony is lost |
+| `humans.py` | keeps robots out, with Turnstile, before a colony starts |
 | `management/commands/magic_token.py` | writes a [magic token](players.md#tokens) (`make token`). It only adds a row (`Magic`): units live in the memory of the server, where no other process can add a queen |
 | `management/commands/check_players.py`, `backup.py` | for whoever looks after the server: the list of the colonies, and a copy of the database while the game goes on |
 | `management/commands/seed_showroom.py` | what it derives from: the show room, a small world for tests and development |

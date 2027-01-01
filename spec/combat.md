@@ -32,7 +32,7 @@ Wild creatures are in [Creatures](creatures.md), amazons in [Factions](factions.
 
 - **An anthill attacks its intruders on sight**: any creature within <b data-p="combat.help">300</b> px of its ants, in its rooms and galleries, except springtails, silverfish and woodlice, which are
   tolerated. This holds for every faction, against ants of the others too. Ants that are selected, loaded or hanging do not join.
-- **Thief ants are not noticed** by dark ants nor amazons, only by other thief ants, and one visit out of three by colonies led by an AI: see [Factions](factions.md#discretion).
+- **Thief ants are not noticed** by dark ants nor amazons, only by other thief ants, and one visit out of ten by colonies led by an AI: see [Factions](factions.md#discretion).
 - **Brood of another faction is not attacked but grabbed**, or destroyed if it is that of thief ants: see [Raids](factions.md#raids).
 - The spider attacks any ant in its lair, however far. The praying mantis attacks ants of its plant, within <b data-p="wild.mantis.sight">550</b> px.
 - Ladybirds and their larvae attack aphids, not ants, and devour them with one bite. They strike back.

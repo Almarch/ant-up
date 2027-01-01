@@ -3,8 +3,9 @@ import json
 import math
 import re
 import time
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
+from urllib.error import URLError
 
 from django.apps import apps
 from django.conf import settings
@@ -2602,10 +2603,10 @@ class WorldTests(TestCase):
         Unit.objects.filter(pk=thief.pk).update(x=nursery.x, y=nursery.y, room=nursery)
         combat.look_out(0)
         self.assertFalse(Unit.objects.filter(action='fight', type__slug__in=('worker', 'major', 'thief_worker')).exists())
-        # An AI notices one visit out of three, once and for all.
+        # An AI notices one visit out of ten, once and for all.
         hunted = lambda: Unit.objects.filter(action='fight', target_unit=thief).exists()
         Player.objects.filter(pk=self.player.pk).update(ai=True)
-        for dice, expected in ((.5, False), (.1, True)):
+        for dice, expected in ((.5, False), (.05, True)):
             combat.visits.clear()
             for now, luck in enumerate((dice, 1 - dice)):
                 with patch('game.combat.random.random', return_value=luck):
@@ -2804,7 +2805,7 @@ class WorldTests(TestCase):
         layout = self.client.get('/interior/').context['layout']
         self.assertEqual({room['type'] for room in layout['rooms']},
                          {'royal_chamber', 'nursery', 'hatchery', 'granary', 'mealybug_room', 'stairs_up', 'stairs_down'})
-        x, y = queen.x + 500, queen.y
+        x, y = queen.x + math.copysign(500, garden.width / 2 - queen.x), queen.y   # never over the edge
         world.sketch(player, 0, garden, 'stairs_down', x=x, y=y)
         world.sketch(player, 0, floor, 'granary', x=x, y=y + 120)
         world.sketch(player, 0, floor, 'tunnel', path=[(x, y), (x, y + 120)])
@@ -3010,6 +3011,20 @@ class WorldTests(TestCase):
         call_command('magic_token', sp='dark', stdout=out)
         players.log_in(out.getvalue().strip(), 0)
         self.assertIsNone(players.led_by(out.getvalue().strip()).trial_until)
+
+    def test_robots_do_not_get_in(self):
+        self.new_world()
+        before = Player.objects.count()
+        self.assertNotIn('turnstile', self.client.get('/').content.decode())
+        with self.settings(TURNSTILE_SITE_KEY='site', TURNSTILE_SECRET='secret'), patch('game.humans.urlopen') as verify:
+            self.assertIn('data-sitekey="site"', self.client.get('/').content.decode())
+            verify.assert_not_called()
+            for answer, status in ((b'{"success": false}', 403), (b'{"success": true}', 200)):
+                verify.return_value.__enter__.return_value = BytesIO(answer)
+                self.assertEqual(self.enter('dark')[0], status)
+            verify.side_effect = URLError('down')
+            self.assertEqual(self.enter('dark')[0], 503)
+        self.assertEqual(Player.objects.count(), before + 1)
 
     def test_the_colonies_are_listed(self):
         out = StringIO()

@@ -44,5 +44,5 @@ any colony do by themselves. The code is in `game/ai.py`.
 - The queen stops laying at <b data-p="ai.population">500</b> ants, brood included, and starts again <b data-p="ai.slack">50</b> below. She also stops whenever proteins would not last until all her brood has grown, or when
   sugar would not last an hour.
 - It keeps to its corner: nobody is sent further than <b data-p="ai.territory">6000</b> px from home. It is smaller than what a player may reach, since the server has to bear twenty colonies.
-- **It makes no war.** It defends its anthill, as any colony does by itself. Its ants are only warier of [thief ants](factions.md#discretion): they notice <b data-p="thief.noticed_by_ai" data-as="%">33 %</b> of their visits.
+- **It makes no war.** It defends its anthill, as any colony does by itself. Its ants are only warier of [thief ants](factions.md#discretion): they notice <b data-p="thief.noticed_by_ai" data-as="%">10 %</b> of their visits.
 - It only uses bushes: daisies and dandelions come and go too fast.

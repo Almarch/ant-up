@@ -53,7 +53,10 @@ Places are few, and a script could take them all. **A new player has <b data-p="
 
 - Any order that is not refused will do. A countdown at the top of the garden asks for it, and the page of the token warns about it.
 - A colony whose garden is never opened goes away after <b data-p="players.enter_within_seconds">600</b> s.
+- `make check` tells who is still on trial.
 - Magic tokens are not on trial.
+
+**Robots** are stopped before that, by [Turnstile](https://developers.cloudflare.com/turnstile/), from Cloudflare. It looks at the browser as soon as the first screen opens, most often without asking for anything, and the server has the proof verified when a species is chosen (`game/humans.py`). Coming back with a token asks for no proof. Without its two keys, as in development, nobody is checked.
 
 ## How it ends
 

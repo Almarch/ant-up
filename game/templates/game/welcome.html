@@ -19,6 +19,7 @@
       <button>Come back</button>
     </form>
     <p id="news" role="status">{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. Either no royal was left, or nobody came to see it for {{ rules.days_away }} days, or its queen waited too long for her first order.{% endif %}</p>
+    {% if turnstile %}<div class="cf-turnstile" data-sitekey="{{ turnstile }}" data-theme="dark" data-appearance="interaction-only"></div>{% endif %}
     <div id="species">
       <button value="dark" aria-label="Dark ant"><canvas></canvas></button>
       <button value="amazon" aria-label="Amazon ant"><canvas></canvas></button>
@@ -63,6 +64,7 @@
     <a href="{% url 'exterior' %}">I have kept it, let me in</a>
   </main>
   {{ refusals|json_script:"refusals" }}
+  {% if turnstile %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
   <script type="module" src="{% static 'game/js/welcome.js' %}"></script>
 </body>
 </html>
