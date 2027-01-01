@@ -1,6 +1,6 @@
 name: ant-up
 
-x-domain: &domain ant-up.example   # the only place where the domain is written
+x-domain: &domain ant-up.fr   # the only place where the domain is written
 
 services:
 
