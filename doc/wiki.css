@@ -33,9 +33,9 @@ th { color: var(--soft); font-weight: 600; font-size: 14px; }
 .click { height: 30px; margin-right: 10px; vertical-align: middle; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px; margin: 20px 0 26px; }
 .gallery.small { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.gallery.large { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.gallery.large { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
 figure { position: relative; margin: 0; background: var(--card); border-radius: 14px; overflow: hidden; }
-canvas { display: block; width: 100%; height: 170px; background: #cfd8a8; }
+canvas { display: block; width: 100%; height: 170px; object-fit: cover; background: #cfd8a8; }
 .small canvas { height: 104px; }
 .large canvas { height: 224px; }
 .tall canvas { height: 420px; }
@@ -44,7 +44,7 @@ canvas { display: block; width: 100%; height: 170px; background: #cfd8a8; }
 .square canvas { height: auto; aspect-ratio: 1; }
 .gallery.full { grid-template-columns: minmax(0, 46rem); }
 .full canvas { height: auto; aspect-ratio: 1.4; }
-.gallery.portrait { grid-template-columns: repeat(auto-fill, 260px); }
+.gallery.portrait { grid-template-columns: repeat(auto-fill, min(260px, 100%)); }
 .portrait canvas { height: 360px; }
 .props { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 figcaption { position: relative; z-index: 1; padding: 9px 14px 12px; background: var(--card); font-size: 15px; line-height: 1.4; }
@@ -61,6 +61,13 @@ figcaption { position: relative; z-index: 1; padding: 9px 14px 12px; background:
 .cards a:hover { outline: 2px solid var(--leaf); }
 .cards strong { display: block; color: var(--leaf); }
 .note { padding: 12px 18px; background: #efe3c2; border-radius: 12px; }
+:root[data-device=computer] .on-phone, :root[data-device=phone] .on-computer { display: none; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: #ebe1c8; border-radius: 999px; }
+.tabs button { padding: 7px 22px; font: inherit; font-weight: 700; color: var(--soft); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.tabs .chosen { color: #fff; background: var(--leaf); }
+td [data-icon] { display: inline-block; margin-right: 6px; vertical-align: middle; }
+td [data-icon] svg { width: 30px; height: 30px; }
+[data-icon=act] .undo { display: none; }
 @media (max-width: 760px) {
   body { display: block; }
   #menu { position: static; height: auto; border: 0; padding: 14px; display: flex; flex-wrap: wrap; gap: 2px; }

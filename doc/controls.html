@@ -11,13 +11,15 @@
 <nav id="menu"></nav>
 <main>
 <h1>Controls</h1>
-<p class="lead">One unit is selected at a time. Left click goes and collects, right click acts.</p>
+<p class="lead on-computer">One unit is selected at a time. Left click goes and collects, right click acts.</p>
+<p class="lead on-phone">One unit is selected at a time. A touch goes and collects, the target acts.</p>
+<div class="tabs"><button value="computer">Computer</button><button value="phone">Phone</button></div>
 
-<h2 id="mouse">Mouse</h2>
+<h2 id="gestures"><span class="on-computer">Mouse</span><span class="on-phone">Fingers</span></h2>
 <div class="gallery">
   <figure data-scene='{"ground": "gallery", "zoom": 2.2, "units": [{"type": "worker", "moving": true, "speed": 85, "dy": 15}, {"type": "egg", "held": true}]}'><canvas></canvas><figcaption>One object at a time, held in the mandibles</figcaption></figure>
 </div>
-<div class="wide"><table>
+<div class="wide on-computer"><table>
 <tr><th>Gesture</th><th>With an ant selected</th><th>With none</th></tr>
 <tr><td><img class="click" src="left-click.svg" alt="Left click"> the ground</td><td>go there</td><td>–</td></tr>
 <tr><td><img class="click" src="left-click.svg" alt="Left click"> an ant</td><td>select it; the selected one is deselected</td><td>select it</td></tr>
@@ -39,24 +41,48 @@
 <tr><td><strong>Space</strong></td><td>centre the view on it</td><td>–</td></tr>
 <tr><td><strong>Escape</strong></td><td>deselect, or put a tool away</td><td>leave a plant</td></tr>
 </table></div>
+<div class="wide on-phone"><table>
+<tr><th>Gesture</th><th>With an ant selected</th><th>With none</th></tr>
+<tr><td>Touch the ground</td><td>go there</td><td>–</td></tr>
+<tr><td>Touch an ant</td><td>select it; the selected one is deselected</td><td>select it</td></tr>
+<tr><td>Touch an opening</td><td>go through it</td><td>–</td></tr>
+<tr><td>Touch a plant</td><td>go under it, or climb by its middle</td><td>look inside</td></tr>
+<tr><td>Touch an aphid</td><td>collect its ripe drop of honeydew</td><td>–</td></tr>
+<tr><td>Touch a heap of loose earth</td><td>dig there</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then a seed, brood, an aphid, a loose piece</td><td>pick it up</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then anywhere, once loaded</td><td>drop it there</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then a leaf</td><td>cut a piece</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then an enemy, a dead insect</td><td>attack it, carve it</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then the brood of <a href="thief-ant.html">thief ants</a></td><td>destroy it</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then a seed in the mill</td><td>grind it (majors)</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then the granary of others</td><td>steal a crumb (<a href="thief-ant.html">thief ants</a>)</td><td>–</td></tr>
+<tr><td><span data-icon="act"></span> then a honeypot, the queen</td><td>give her the honeydew</td><td>–</td></tr>
+<tr><td><strong>Long press</strong></td><td>the same as the target, in one go</td><td>–</td></tr>
+<tr><td><strong>Drag</strong>, <strong>two fingers</strong></td><td>move the view, zoom</td><td>the same</td></tr>
+</table></div>
 <ul>
 <li><strong>A selected ant hurries</strong>: it is half as fast again as long as you hold it.</li>
-<li><strong>Your digits are kept</strong> with the game. An ant wears its own beside it.</li>
+<li class="on-phone"><strong>The target only serves once.</strong> It stays on when there was nothing to act on, for another try.</li>
+<li class="on-computer"><strong>Your digits are kept</strong> with the game. An ant wears its own beside it.</li>
 <li><strong>Openings are only crossed on request.</strong> Walking over one is not enough.</li>
 <li><strong>The view follows the selected ant</strong> through any opening.</li>
 <li><strong>A ripe drop of honeydew always comes before the leaf behind it</strong>, whatever the button: cutting destroys.</li>
 </ul>
 
 <h2 id="buttons">Buttons</h2>
-<p><strong>The meadow, −1, −2, −3</strong>, on the right: switch between the garden and the floors, from top to bottom.</p>
+<p class="on-computer"><strong>The meadow, −1, −2, −3</strong>, on the right: switch between the garden and the floors, from top to bottom.</p>
+<p class="on-phone"><strong>At the top right, the floor where you are.</strong> Touch it to unfold the others, then choose.</p>
 <ul class="icons">
 <li><span data-icon="idle"></span><div><strong>The ant with a red question mark</strong>: selects a worker or a major at rest, wherever it is. Press again for the next one. It goes away while everybody is busy.</div></li>
 <li><span data-icon="queen"></span><div><strong>The queen with an egg</strong>: selects the queen, and goes to her. Thief ants may have several: press again for the next one.</div></li>
 <li><span data-icon="wiki"></span><div><strong>The open book</strong>, at the bottom right: opens this wiki in a tab beside the game.</div></li>
-<li><span data-icon="build"></span><div><strong>The shovel</strong>, underground: builds a room, or changes the use of one. See <a href="anthill.html#building">Anthill</a>.</div></li>
-<li><span data-icon="tunnel"></span><div><strong>The dotted path</strong>, underground: digs a gallery.</div></li>
-<li><span data-icon="stairs"></span><div><strong>The steps</strong>: build stairs, up or down. In the garden, they only go down.</div></li>
-<li><span data-icon="fill"></span><div><strong>The heap with an arrow</strong>, underground: fills in a room or a gallery.</div></li>
+<li class="on-phone"><span data-icon="act"></span><div><strong>The target</strong>: the next touch acts.</div></li>
+<li><span data-icon="eggs"></span><div><strong>The egg</strong>, at the top left with the queen selected: what she lays, and how often. Red when she lacks <a href="dark-ant.html#winged-ants">winged ants</a>.</div></li>
+<li class="on-phone"><span data-icon="centre"></span><div><strong>The eye</strong>: back to the selected ant, when she is out of sight.</div></li>
+<li><span data-icon="build"></span><div><strong>The shovel</strong>, underground: unfolds the building tools. The same one again builds a room, or changes the use of one.<span class="on-phone"> The cross at the end folds them. A finger then moves the sketch, two fingers move the map, and the arrow takes back the last bend of a gallery.</span> See <a href="anthill.html#building">Anthill</a>.</div></li>
+<li><span data-icon="tunnel"></span><div><strong>The dotted path</strong>, behind the shovel: digs a gallery.</div></li>
+<li><span data-icon="stairs"></span><div><strong>The steps</strong>, behind the shovel: build stairs, up or down. In the garden, they stand alone, and only go down.</div></li>
+<li><span data-icon="fill"></span><div><strong>The heap with an arrow</strong>, behind the shovel: fills in a room or a gallery.</div></li>
 </ul>
 
 </main>

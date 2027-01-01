@@ -4,6 +4,8 @@ const refusals = JSON.parse(document.getElementById('refusals').textContent);
 const news = document.getElementById('news');
 const refusal = document.getElementById('refusal');
 const check = document.querySelector('.cf-turnstile');   // tells players from robots, when the server asks for it
+const play = document.getElementById('play');
+const touch = matchMedia('(hover: none)').matches;   // nothing hovers: a first touch tells, then a button starts
 const buttons = [...document.querySelectorAll('#species button')];
 
 const post = async (address, body, headers = {}) => {
@@ -32,26 +34,40 @@ for (const button of buttons) {
   ctx.scale(canvas.height / 300, canvas.height / 300);
   drawHead(ctx, button.value);
   button.classList.toggle('refused', Boolean(refusals[button.value]));
+  if (touch) {
+    button.addEventListener('click', () => {
+      tell(button.value);
+      for (const one of buttons) one.classList.toggle('chosen', one === button);
+      play.hidden = Boolean(refusals[button.value]);
+      play.value = button.value;
+      play.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    continue;
+  }
   for (const event of ['pointerenter', 'focus']) button.addEventListener(event, () => tell(button.value));
   for (const event of ['pointerleave', 'blur']) button.addEventListener(event, () => tell(''));
-  button.addEventListener('click', async () => {
-    if (refusals[button.value]) return;
-    const proof = check && window.turnstile?.getResponse();
-    if (check && !proof) return complain('Still checking that you are not a robot. Try again in a moment.');
-    for (const one of buttons) one.disabled = true;   // a second click would start a second colony
-    const { ok, token, error } = await post('/api/enter/', { species: button.value }, proof ? { 'X-Turnstile': proof } : {});
-    if (!ok) {
-      for (const one of buttons) one.disabled = false;
-      if (check) turnstile.reset();   // a proof only serves once
-      complain(error);
-      return;
-    }
-    document.getElementById('choice').hidden = true;
-    document.getElementById('gift').hidden = false;
-    document.querySelector('#gift output').textContent = token;
-  });
+  button.addEventListener('click', () => start(button.value));
 }
 tell('');
+play.addEventListener('click', () => start(play.value));
+
+async function start(species) {
+  if (refusals[species]) return;
+  const proof = check && window.turnstile?.getResponse();
+  if (check && !proof) return complain('Still checking that you are not a robot. Try again in a moment.');
+  for (const one of [...buttons, play]) one.disabled = true;   // a second click would start a second colony
+  const { ok, token, error } = await post('/api/enter/', { species }, proof ? { 'X-Turnstile': proof } : {});
+  if (!ok) {
+    for (const one of [...buttons, play]) one.disabled = false;
+    if (check) turnstile.reset();   // a proof only serves once
+    complain(error);
+    return;
+  }
+  document.getElementById('choice').hidden = true;
+  document.getElementById('gift').hidden = false;
+  document.querySelector('#gift output').textContent = token;
+  scrollTo(0, 0);
+}
 
 document.getElementById('login').addEventListener('submit', async (event) => {
   event.preventDefault();

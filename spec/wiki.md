@@ -26,6 +26,7 @@
 - Rooms are inhabited: workers wander, the queen is in her chamber, brood in the rooms made for it, majors grind in the mill.
 - Speeds are those of the game.
 - Mouse gestures are shown by pictures of a mouse.
+- **Computer or phone**: the page of controls has two tabs. The first visit opens that of the device, and the choice holds for the whole wiki: whatever depends on it is written twice, in `on-computer` and `on-phone`.
 
 ## How it is built
 
@@ -34,8 +35,8 @@
 - `python manage.py build_wiki` copies in there what it takes from the game: `game.js` (the drawing modules in one classic script, since browsers do not load modules from plain files, one medium room
   of each type, and the icons of the page) and `fungus.css`. It also updates the numbers of the pages and of these specifications, and the diagrams of [Database](database.md).
   `make run` does it at each start, and a test checks that it was done.
-- `wiki.js` builds the menu.
-- `scenes.js` draws the creatures, plants and rooms: `data-scene`, `data-item`, `data-plant`, `data-icon` and `data-room` on a figure say what. `INHABITANTS` lists who lives in the rooms.
+- `wiki.js` builds the menu, switches between computer and phone, and centres the last row of a gallery when it is not full.
+- `scenes.js` draws the creatures, plants and rooms: `data-scene`, `data-item`, `data-plant`, `data-icon` and `data-room` on a figure say what. `INHABITANTS` lists who lives in the rooms. On a narrow page, a scene is seen from further away rather than cut.
   `data-leads` puts a second room at the other end of a gallery. `data-roots` shows the mealybug room. `data-perches` shows two stalactites of the honeypot hall from close up, and `data-close` the middle of a room, still.
 
 ## License
