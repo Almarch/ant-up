@@ -47,6 +47,7 @@ class WorldTests(TestCase):
         for places in population.trodden.values():
             places.clear()
         memory.drop()
+        Clock.objects.update(seen_at=time.time())   # nothing to catch up since the world was made
         self.client.cookies['token'] = 'showroom'
 
     def ant(self, slug, instance):
