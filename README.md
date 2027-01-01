@@ -16,10 +16,10 @@ in an (hopefully) abandonned lair. Or play the other side: an amazon, or a thief
 
 ```sh
 conda env create -f environment.yml   # once
-./run.sh                              # or ./run.sh 8001 to use another port
+make run                              # or make run port=8001
 ```
 
-The script prepares the database on first launch, and serves the game at http://localhost:8000. **Choose a species, and keep the token you are given**: it is
+It prepares the database on first launch, and serves the game at http://localhost:8000. **Choose a species, and keep the token you are given**: it is
 the only way back to your colony from another browser, and it is never shown again. Stay away for 3 days, or lose your last royal, and the colony is lost.
 
 - **Click an ant** to select it, then **click where it should go**.
@@ -54,12 +54,25 @@ the only way back to your colony from another browser, and it is never shown aga
 The view follows the selected ant when it goes through an opening. The round buttons on the right switch
 between the garden and the three floors, and **Escape** leaves a plant.
 
+## Deploy
+
+On a server with Docker and `make`, whose ports 80 and 443 are open and to which the domain points:
+
+```sh
+git clone https://github.com/almarch/ant-up.git && cd ant-up/deploy
+# write your domain at the top of compose.yml
+make cert     # once: the certificate, renewed by itself afterwards
+make up
+```
+
+Then `make update` for the last release, `make check` to see who plays, `make token sp=dark` for a [magic token](spec/players.md#tokens), `make backup` and `make logs`.
+
 All players share one garden, drawn at random: 20 colonies at most, and one parasite for four colonies of dark ants. Simulated players make up for the missing ones, so that there are always 10.
 
-`./run.sh --reset` makes a new world. For development, `./run.sh --reset showroom` starts instead in a small one with every room, caste and insect: its token is `showroom`.
+`make reset` makes a new world. For development, `make showroom` starts instead in a small one with every room, caste and insect: its token is `showroom`.
 The world it replaces is kept in `db.sqlite3.before-reset`, until the next reset.
 
-`./magic_token.sh --sp dark` (or `amazon`, or `thief`) prints a token that starts a game even when there is no place left: paste it on the first screen.
+`make token sp=dark` (or `amazon`, or `thief`) prints a token that starts a game even when there is no place left: paste it on the first screen.
 
 ## Documentation
 

@@ -30,7 +30,7 @@ browser tab ── GET  /api/instances/<id>/state/  (every 400 ms) ──► vie
 **The world lives in memory** (`memory.py`). Units, items and quests are read once, then `Unit.objects.filter(...)` and the like are answered without SQL. The database is where they are saved: every `clock.save_every_seconds`, and when the server stops. A server that is killed loses that much.
 
 - Code is written as if everything were in the database. A query that is too clever for the memory goes to SQL, once what changed has been saved: correct, but slow. Keep such queries out of `world.advance`.
-- Any SQL of the server that mentions these tables is noticed, and so is another world put in the database (`run.sh --reset`). Rows changed by hand from outside are not: stop the server first.
+- Any SQL of the server that mentions these tables is noticed, and so is another world put in the database (`make reset`). Rows changed by hand from outside are not: stop the server first.
 - **A single process** holds the world: never run two servers on the same database. Requests take turns, in the order they came (`one_at_a_time`).
 - `ANTS_CHECK=1 python manage.py test` compares each answer of the memory with that of the database.
 
@@ -59,7 +59,8 @@ browser tab ── GET  /api/instances/<id>/state/  (every 400 ms) ──► vie
 | `views.py` | pages and JSON API; the first screen and the tokens; `current_player` tells whose token the browser holds, and answers 403 to anybody else |
 | `management/commands/new_world.py` | builds a new random world, where the first AIs land (`--if-empty`, `--reset`) |
 | `players.py` | places, tokens, arrivals, and how a colony is lost |
-| `management/commands/magic_token.py` | writes a [magic token](players.md#tokens) (`./magic_token.sh`). It only adds a row (`Magic`): units live in the memory of the server, where no other process can add a queen |
+| `management/commands/magic_token.py` | writes a [magic token](players.md#tokens) (`make token`). It only adds a row (`Magic`): units live in the memory of the server, where no other process can add a queen |
+| `management/commands/check_players.py`, `backup.py` | for whoever looks after the server: the list of the colonies, and a copy of the database while the game goes on |
 | `management/commands/seed_showroom.py` | what it derives from: the show room, a small world for tests and development |
 
 Path finding, by kind of instance:
@@ -133,7 +134,9 @@ The wiki (`doc/`) is a static site that stands alone: see [The wiki](wiki.md). `
 - **Continuous integration** (`.github/workflows/ci.yml`): every pull request to `main` runs the tests, looks for a missing migration and builds the image.
 - **Releases** (`release.yml`): a push to `main` with a new number in `game/_version.py` runs all that again, publishes the image to `ghcr.io/almarch/ant-up`, then creates the tag and the GitHub release, which Zenodo archives with `.zenodo.json`. The wiki goes to GitHub Pages.
 - The world lives in the memory of one process: there can only be one server, with a single worker.
-- The cookie of the token has to be marked `Secure` once the game is served by HTTPS.
+- Without `DEBUG`, the cookies are marked `Secure`: the game has to be behind HTTPS.
+- **`deploy/`** holds all that the server needs: `compose.yml` (the published image, nginx, certbot), `nginx.conf` and a `Makefile`, that only calls Docker and the commands of Django. The `Makefile` at the root is for development. Nginx is the only one in sight. It caches the files, so that they do not wait for the world, and limits each address to 30 requests per second and 2 new colonies per minute, after a burst of 3.
+- **The certificate** comes from Let's Encrypt. Certbot looks twice a day whether it has to be renewed; nginx passes the questions of Let's Encrypt on to it, and reads the certificate again twice a day.
 
 ## Tests
 

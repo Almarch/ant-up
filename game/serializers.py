@@ -238,6 +238,7 @@ def state(instance, player, now, known=None):
             'winged': royals(player),
         },
         'heirless': heirless(player),
+        'trial': player.trial_until,
         'laying': [{'queen': queen.sha, 'instance': address(queen.instance), 'minutes': laying and laying.minutes, 'majors': laying.majors if laying else 0,
                     'royal': in_royal_chamber(queen)}
                    for queen in player.units.filter(type__slug__in=QUEENS).select_related('room__type', 'instance')

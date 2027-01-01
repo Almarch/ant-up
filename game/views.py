@@ -33,7 +33,7 @@ def welcome(request):
     token = request.COOKIES.get('token')
     player = players.led_by(token)
     response = render(request, 'game/welcome.html', {
-        'player': player, 'lost': token and not player, 'refusals': {species: players.refusal(species) for species in players.QUEEN}, 'days': PARAMS['players']['days_away']})
+        'player': player, 'lost': token and not player, 'refusals': {species: players.refusal(species) for species in players.QUEEN}, 'rules': PARAMS['players']})
     if not player:
         response.delete_cookie('token')
     return response
@@ -41,7 +41,7 @@ def welcome(request):
 
 def let_in(body, token):
     response = JsonResponse(body)
-    response.set_cookie('token', token, max_age=365 * 86400, httponly=True, samesite='Lax')
+    response.set_cookie('token', token, max_age=365 * 86400, httponly=True, samesite='Lax', secure=not settings.DEBUG)
     return response
 
 
@@ -75,8 +75,11 @@ def log_in(request):
 
 @ensure_csrf_cookie
 def play(request, kind, sha=None, depth=1):
-    if not players.led_by(request.COOKIES.get('token')):
+    player, now = players.led_by(request.COOKIES.get('token')), world.game_time(time.time())
+    if not player:
         return redirect('welcome')
+    if player.trial_until:
+        Player.objects.filter(pk=player.pk).update(trial_until=min(player.trial_until, now + PARAMS['players']['order_within_seconds']))
     instances = Instance.objects.filter(kind=kind)
     if kind == Instance.Kind.INTERIOR:
         instances = instances.filter(level=-depth)
@@ -84,7 +87,7 @@ def play(request, kind, sha=None, depth=1):
         instances = instances.filter(sha=sha)
     instance = get_object_or_404(instances)
     return render(request, 'game/world.html', {
-        'instance': instance, 'debug': settings.DEV_TOOLS, 'depths': range(1, 1 - DEEPEST), 'layout': serializers.layout(instance, current_player(request), world.game_time(time.time()))})
+        'instance': instance, 'debug': settings.DEV_TOOLS, 'depths': range(1, 1 - DEEPEST), 'layout': serializers.layout(instance, player, now)})
 
 
 @require_GET
@@ -104,12 +107,14 @@ def state(request, sha):
     return JsonResponse(serializers.changes(state, page, got) if page else state)
 
 
-def answer(act, *args, **kwargs):
-    """Response to an action of the player."""
+def answer(act, player, *args, **kwargs):
+    """Response to an action of the player. The first one ends the trial."""
     try:
-        result = act(*args, **kwargs)
+        result = act(player, *args, **kwargs)
     except world.Refused as refusal:
         return JsonResponse({'error': str(refusal)}, status=409)
+    if player.trial_until:
+        Player.objects.filter(pk=player.pk).update(trial_until=None)
     return JsonResponse(result if isinstance(result, dict) else {})
 
 

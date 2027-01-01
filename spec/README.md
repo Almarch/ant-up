@@ -16,7 +16,7 @@ Everything the game does, and why it looks and feels as it does. These pages are
 | [Plants](plants.md) | bushes, rosettes, leaves, seeds |
 | [Players](players.md) | the first screen, places, tokens, where a colony starts and how it is lost |
 | [Simulated players](ai.md) | colonies led by an AI: what it knows, what it builds, where it stops |
-| [Interface](interface.md) | selection, mouse, buttons, icons, view, development tools, `run.sh` |
+| [Interface](interface.md) | selection, mouse, buttons, icons, view, development tools, `make` |
 | [Art direction](art.md) | what things look like, scale, light |
 | [Architecture](architecture.md) | constraints, server, client, performance, tests |
 | [Database](database.md) | the relational model, drawn from the Django models |

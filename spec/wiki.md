@@ -15,7 +15,7 @@
 - *Fungus* takes the point of view of the fungus, as *Creatures* does for the aphids: what it is and how it lives. What the colony gets from it is in *Economy*. It holds the farmed fungus, and the zombie fungus (*Cordyceps*), in two pictures, infected and in bloom.
 - **All three species are meant to be played**: no page takes for granted that the player leads dark ants, unless it says so.
 - The wiki never tells that amazons live in a given place.
-- Nothing tells how to start a game as an amazon: `./run.sh` is a tool of the developers, never mentioned to players.
+- Nothing tells how to start a game as an amazon: `make` is a tool of the developers, never mentioned to players.
 - The license page says kindly, in two lists, what is okay and what is not, without the word "steal", and ends with an invitation to ask.
 
 ## Its illustrations
@@ -33,7 +33,7 @@
   opens it in a tab.
 - `python manage.py build_wiki` copies in there what it takes from the game: `game.js` (the drawing modules in one classic script, since browsers do not load modules from plain files, one medium room
   of each type, and the icons of the page) and `fungus.css`. It also updates the numbers of the pages and of these specifications, and the diagrams of [Database](database.md).
-  `./run.sh` does it at each start, and a test checks that it was done.
+  `make run` does it at each start, and a test checks that it was done.
 - `wiki.js` builds the menu.
 - `scenes.js` draws the creatures, plants and rooms: `data-scene`, `data-item`, `data-plant`, `data-icon` and `data-room` on a figure say what. `INHABITANTS` lists who lives in the rooms.
   `data-leads` puts a second room at the other end of a gallery. `data-roots` shows the mealybug room. `data-perches` shows two stalactites of the honeypot hall from close up, and `data-close` the middle of a room, still.

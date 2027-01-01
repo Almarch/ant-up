@@ -23,6 +23,8 @@ canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
   box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
 }
 #status { position: fixed; left: 16px; top: 16px; padding: 6px 18px; display: flex; align-items: center; gap: 18px; }
+#trial { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); margin: 0; padding: 10px 22px; font-weight: 600; color: #fff; background: #b3402f; border-radius: 999px; }
+#trial[hidden] { display: none; }
 .stock { display: flex; align-items: center; gap: 6px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .stock svg { width: 26px; height: 26px; }
 #idle, #queen, #wiki, #deselect, #workshop > details > summary, #workshop > button {

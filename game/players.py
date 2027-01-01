@@ -4,6 +4,8 @@ import random
 import secrets
 from hashlib import sha256
 
+from django.db.models import Q
+
 from . import economy, population
 from .geometry import room_at
 from .memory import memory
@@ -33,9 +35,12 @@ def refusal(species):
 
 
 def keep(now):
-    """Players who have lost all their royals, or who stay away, lose their colony. AIs fill the empty places."""
+    """Players who have lost all their royals, who stay away or who never start, lose their colony. AIs fill the empty places."""
     for player in Player.objects.all():
-        if player.token and (not economy.royals(player) or now - player.seen_at > RULES['days_away'] * population.DAY):
+        if player.trial_until and now > player.trial_until:
+            Unit.objects.filter(Q(owner=player) | Q(carrier__owner=player)).delete()
+            player.token, player.trial_until = '', None
+        elif player.token and (not economy.royals(player) or now - player.seen_at > RULES['days_away'] * population.DAY):
             player.token, player.ai = '', not player.parasite
             player.save()
         if not player.token and not any(things.filter(owner=player).exists() for things in (Unit.objects, Room.objects, Tunnel.objects)):
@@ -57,9 +62,10 @@ def led_by(token):
 
 @memory.undoable
 def enter(species, now, token=None):
-    """A new player. Returns the token, of which only the digest is kept."""
+    """A new player, on trial unless the token is a magic one. Returns the token, of which only the digest is kept."""
+    trial = None if token else now + RULES['enter_within_seconds']
     token = token or secrets.token_urlsafe(18)
-    arrive(species, now, digest(token))
+    arrive(species, now, digest(token), trial)
     return token
 
 
@@ -74,13 +80,13 @@ def log_in(token, now):
 
 # ---------------------------------------------------------------- arrival
 
-def arrive(species, now, token=''):
+def arrive(species, now, token='', trial=None):
     """A queen lands somewhere, with what she holds. Without a token, an AI leads her."""
     garden = Instance.objects.get(kind=Instance.Kind.EXTERIOR)
     x, y = birthplace(garden, species, now)
     thief = species == 'thief'
     stores = {'sugar': PARAMS['thief']['start_sugar']} if thief else PARAMS['start']
-    player = Player.objects.create(name=f'{species} {secrets.token_hex(4)}', ai=not token, token=token, seen_at=now, thief=thief, amazon=species == 'amazon', **stores)
+    player = Player.objects.create(name=f'{species} {secrets.token_hex(4)}', ai=not token, token=token, arrived_at=now, seen_at=now, trial_until=trial, thief=thief, amazon=species == 'amazon', **stores)
 
     def land(slug, x, y, **fields):
         return Unit.objects.create(type=UnitType.objects.get(slug=slug), instance=garden, x=x, y=y, heading=random.uniform(-math.pi, math.pi), **fields)

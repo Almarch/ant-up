@@ -30,7 +30,7 @@ There are no accounts, no names, no addresses: **whoever holds the token leads t
 **Magic tokens** start a game with a given species whatever the places, beyond 20 colonies and with any number of parasites:
 
 ```sh
-./magic_token.sh --sp dark      # or thief, or amazon
+make token sp=dark      # or thief, or amazon
 ```
 
 It prints a token, to paste on the first screen. The queen lands when it is used, not before; from then on it is the ordinary token of that colony. The server may be running meanwhile, or not.
@@ -46,6 +46,14 @@ It prints a token, to paste on the first screen. The queen lands when it is used
 
 - Always out of sight of the other players, and <b data-p="players.pit_gap">1500</b> px from any antlion.
 - **Parasites get no help**: no colony is placed next to them. They have to find one in the fog, and fast.
+
+## The first order
+
+Places are few, and a script could take them all. **A new player has <b data-p="players.order_within_seconds">60</b> s to give a first order**, counted from the first look at the garden. Otherwise the token dies, and the queen disappears with all that she brought.
+
+- Any order that is not refused will do. A countdown at the top of the garden asks for it, and the page of the token warns about it.
+- A colony whose garden is never opened goes away after <b data-p="players.enter_within_seconds">600</b> s.
+- Magic tokens are not on trial.
 
 ## How it ends
 

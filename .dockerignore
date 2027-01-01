@@ -1,4 +1,15 @@
+# The image only holds the game, its wiki and its license.
 .git
+.gitignore
 .github
+.zenodo.json
+.dockerignore
+Dockerfile
+Makefile
+**/.env
+deploy
+spec
+*.md
+environment.yml
 **/__pycache__
 db.sqlite3*

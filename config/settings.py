@@ -3,7 +3,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Local development by default. The image sets DEBUG=0, and then wants a SECRET_KEY and HOSTS.
+# Local development by default. The image sets DEBUG=0, for production: it then wants a SECRET_KEY and HOSTS, and HTTPS in front of it.
 DEBUG = os.environ.get('DEBUG', '1') == '1'
 SECRET_KEY = 'local-development-only' if DEBUG else os.environ['SECRET_KEY']
 DEV_TOOLS = False   # the "Dev" menu: no fog, and time skips
@@ -19,6 +19,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -41,4 +42,15 @@ DATABASES = {
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 USE_TZ = True
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')   # told by nginx
+    CSRF_COOKIE_SECURE = True
+    LOGGING = {   # otherwise Django keeps its errors to itself
+        'version': 1, 'disable_existing_loggers': False,
+        'handlers': {'console': {'class': 'logging.StreamHandler'}},
+        'root': {'handlers': ['console'], 'level': 'WARNING'},
+        'loggers': {'django.security.DisallowedHost': {'level': 'CRITICAL'}},   # robots that only know the address of the server
+    }
+
 STATIC_URL = 'static/'

@@ -100,9 +100,9 @@ Thief ants count sugar and proteins with one decimal. A stock turns red at zero;
 
 | Command | What it does |
 | --- | --- |
-| `./run.sh [port]` | goes on with the current world, or makes one if there is none; the [first screen](players.md#the-first-screen) is at `http://localhost:8000`. It opens no browser |
-| `./run.sh --reset [port]` | makes a new world, drawn at random |
-| `./run.sh --reset showroom [port]` | starts in the show room, a small world where nobody lands: its colony opens with the token `showroom` |
-| `./magic_token.sh --sp dark` | prints a [token](players.md#tokens) that starts a game with `dark`, `amazon` or `thief`, even in a full garden |
+| `make run`, `make run port=8001` | goes on with the current world, or makes one if there is none; the [first screen](players.md#the-first-screen) is at `http://localhost:8000`. It opens no browser |
+| `make reset` | makes a new world, drawn at random |
+| `make showroom` | starts in the show room, a small world where nobody lands: its colony opens with the token `showroom` |
+| `make token sp=dark` | prints a [token](players.md#tokens) that starts a game with `dark`, `amazon` or `thief`, even in a full garden |
 
 A world that is replaced is kept in `db.sqlite3.before-reset`, until the next reset.

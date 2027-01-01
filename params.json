@@ -17,6 +17,8 @@
     "most": 20,
     "dark_ants_per_parasite": 4,
     "days_away": 3,
+    "enter_within_seconds": 600,
+    "order_within_seconds": 60,
     "gap": 6000,
     "bush_within": 2500,
     "pit_gap": 1500,

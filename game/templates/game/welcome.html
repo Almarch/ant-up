@@ -18,7 +18,7 @@
       <input name="token" placeholder="Your token" aria-label="Your token" autocomplete="off" spellcheck="false" required>
       <button>Come back</button>
     </form>
-    <p id="news" role="status">{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. Either no royal was left, or nobody came to see it for {{ days }} days.{% endif %}</p>
+    <p id="news" role="status">{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. Either no royal was left, or nobody came to see it for {{ rules.days_away }} days, or its queen waited too long for her first order.{% endif %}</p>
     <div id="species">
       <button value="dark" aria-label="Dark ant"><canvas></canvas></button>
       <button value="amazon" aria-label="Amazon ant"><canvas></canvas></button>
@@ -58,7 +58,8 @@
     <h1>This token is your colony</h1>
     <p><output></output><button type="button">Copy</button></p>
     <p>It is the only way to come back from another browser. Keep it safe and keep it to yourself: whoever holds it leads your ants. <strong>It will never be shown again.</strong></p>
-    <p class="warning"><strong>Come back at least every {{ days }} days.</strong> After {{ days }} days away, you lose your colony for good, and this token dies with it. So it does if you lose your last royal.</p>
+    <p class="warning"><strong>Come back at least every {{ rules.days_away }} days.</strong> After {{ rules.days_away }} days away, you lose your colony for good, and this token dies with it. So it does if you lose your last royal.</p>
+    <p class="warning"><strong>Your queen wants an order at once.</strong> You have {{ rules.order_within_seconds }} seconds from the moment you get in: click her, then click where she should go. Otherwise she leaves, and this token dies.</p>
     <a href="{% url 'exterior' %}">I have kept it, let me in</a>
   </main>
   {{ refusals|json_script:"refusals" }}

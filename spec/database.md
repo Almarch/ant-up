@@ -322,7 +322,9 @@ erDiagram
         CharField name UK
         BooleanField ai
         CharField token
+        FloatField arrived_at
         FloatField seen_at
+        FloatField trial_until "or null"
         BooleanField amazon
         BooleanField thief
         FloatField sugar

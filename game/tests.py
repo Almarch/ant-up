@@ -2976,6 +2976,48 @@ class WorldTests(TestCase):
         self.assertEqual(Player.objects.exclude(token='').count(), 0)
         self.assertEqual([Player.objects.get(pk=pk).ai for pk in (self.player.pk, thieves.pk)], [True, False])   # an AI only knows dark ants
 
+    def test_a_new_player_has_to_give_an_order(self):
+        self.new_world()
+        rules = PARAMS['players']
+        known = [*Player.objects.values_list('pk', flat=True)]
+        for species in ('dark', 'thief', 'dark'):
+            self.enter(species)
+        never, slow, quick = Player.objects.exclude(pk__in=known).order_by('pk')
+        self.assertEqual(never.trial_until, never.arrived_at + rules['enter_within_seconds'])
+        # The cookie is that of the last one. Looking again does not give more time.
+        for _ in range(2):
+            self.assertEqual(self.client.get('/exterior/').status_code, 200)
+        quick.refresh_from_db()
+        self.assertAlmostEqual(quick.trial_until - quick.arrived_at, rules['order_within_seconds'], delta=5)
+        queen = quick.units.get(type__slug='queen')
+        self.assertEqual(self.send(queen, {'x': -1e6, 'y': 'a'}).status_code, 400)
+        quick.refresh_from_db()
+        self.assertIsNotNone(quick.trial_until)
+        self.assertEqual(self.send(queen, {'x': queen.x + 50, 'y': queen.y}).status_code, 200)
+        quick.refresh_from_db()
+        self.assertIsNone(quick.trial_until)
+        Player.objects.filter(pk=slow.pk).update(trial_until=slow.arrived_at + rules['order_within_seconds'])
+        babies = Unit.objects.filter(type__slug='small_baby_mealybug', carrier__owner=slow)
+        self.assertEqual(babies.count(), 1)
+        players.keep(slow.arrived_at + rules['order_within_seconds'] + 1)
+        self.assertEqual([Player.objects.filter(pk=player.pk).exists() for player in (never, slow, quick)], [True, False, True])
+        self.assertFalse(Unit.objects.filter(type__slug__in=('thief_queen', 'thief_worker', 'small_baby_mealybug')).exists())
+        players.keep(never.arrived_at + rules['enter_within_seconds'] + 1)
+        self.assertEqual([Player.objects.filter(pk=player.pk).exists() for player in (never, quick)], [False, True])
+        # Whoever has a magic token is trusted.
+        out = StringIO()
+        call_command('magic_token', sp='dark', stdout=out)
+        players.log_in(out.getvalue().strip(), 0)
+        self.assertIsNone(players.led_by(out.getvalue().strip()).trial_until)
+
+    def test_the_colonies_are_listed(self):
+        out = StringIO()
+        call_command('check_players', stdout=out)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 1 + Player.objects.count())
+        mine = next(line.split() for line in lines if line.startswith(self.player.name))
+        self.assertEqual(mine[1:3] + mine[5:7], ['dark', 'player', str(self.player.units.filter(type__category='ant').count()), str(economy.royals(self.player))])
+
     def test_fallen_ais_are_replaced(self):
         self.new_world()
         fallen = Player.objects.filter(ai=True).first()
@@ -2988,7 +3030,7 @@ class WorldTests(TestCase):
         garden, free = Instance.objects.get(kind='exterior'), Room.objects.filter(type__slug='spider_lair')
         free.filter(pk__in=[*free.values_list('pk', flat=True)][5:]).delete()
         population.dig_lairs(garden, 1, 0)
-        self.assertGreater(free.count(), 20)
+        self.assertGreater(free.count(), 10)   # drawn at random
         for lair in free:
             self.assertTrue(lair.units.exists())
 

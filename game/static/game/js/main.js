@@ -35,6 +35,7 @@ let latestAt = 0;             // and when it was, on this side
 const page = Math.random().toString(36).slice(2);   // who it is for the server, that only sends it what has changed
 let got = 0;                  // number of the last answer
 let queens = [];              // where they are, and how they lay
+let trial = null;             // when the colony goes away, unless it is given a first order
 let heirless = false;         // whether the colony lacks winged ants
 let shortcuts = {};           // digit -> ant that it selects, and where it is
 
@@ -60,6 +61,7 @@ async function refresh() {
   got = state.number;
   queens = state.laying;
   heirless = state.heirless;
+  trial = state.trial;
   shortcuts = state.shortcuts;
   lockMajors();
   for (const [name, amount] of Object.entries(state.stocks)) {
@@ -119,6 +121,7 @@ function gnaw(cut) {
 async function poll() {
   try {
     await refresh();
+    hurry();
     welcome();
   } catch {
     // Server away: try again at the next poll.
@@ -149,6 +152,13 @@ async function post(unit, what, body) {
 function enter(instance, antId) {
   const page = { plant: `/plant/${instance.id}/`, interior: `/interior/${-instance.level}/`, exterior: '/exterior/' }[instance.kind];
   location.assign(antId ? `${page}#ant=${antId}` : page);
+}
+
+/** Seconds left to give a first order. */
+function hurry() {
+  const note = document.getElementById('trial');
+  note.hidden = !trial;
+  if (trial) note.textContent = `Give your queen an order: ${Math.max(0, Math.ceil(trial - gameTime()))} s left`;
 }
 
 /** Selects the ant followed from the previous instance. */

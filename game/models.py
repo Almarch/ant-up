@@ -63,7 +63,9 @@ class Player(models.Model):
     name = models.CharField(max_length=40, unique=True)
     ai = models.BooleanField(default=False)      # led by a simulated player, see ai.py: from the start, or once its player has lost it
     token = models.CharField(max_length=64, blank=True, default='', db_index=True)   # digest of what its player logs in with. Empty: nobody does
+    arrived_at = models.FloatField(default=0)
     seen_at = models.FloatField(default=0)       # last time its player looked at it
+    trial_until = models.FloatField(null=True)   # the colony goes away then, unless its player gives a first order
     amazon = models.BooleanField(default=False)  # a colony of amazons
     thief = models.BooleanField(default=False)   # a colony of thief ants: tiny hollows that nobody else sees, and a tiny economy
     sugar = models.FloatField(default=0)
