@@ -1,0 +1,108 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font: 600 14px/1.4 Quicksand, Nunito, 'Segoe UI', system-ui, sans-serif;
+  color: #41352a;
+  background: #1a120d;
+}
+body[data-kind='exterior'] { background: #a9bf80; }
+body[data-kind='plant'] { background: #17301a; }
+
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+#stage { touch-action: none; }
+
+/* World-space DOM layer: same camera as the canvases, between ground and units. */
+#props { position: fixed; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+
+#status, #dev {
+  background: rgba(252, 247, 234, .9);
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
+}
+#status { position: fixed; left: 16px; top: 16px; padding: 6px 18px; display: flex; align-items: center; gap: 18px; }
+#trial { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); margin: 0; padding: 10px 22px; font-weight: 600; color: #fff; background: #b3402f; border-radius: 999px; }
+#trial[hidden] { display: none; }
+.stock { display: flex; align-items: center; gap: 6px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.stock svg { width: 26px; height: 26px; }
+#idle, #queen, #wiki, #deselect, #workshop > details > summary, #workshop > button {
+  position: fixed; left: 16px; width: 64px; height: 64px; padding: 7px; cursor: pointer;
+  background: rgba(252, 247, 234, .9); border: 0; border-radius: 50%; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
+}
+#idle, #queen { top: 68px; }
+#queen { left: 92px; }
+#wiki { left: auto; right: 16px; bottom: 16px; }
+#deselect { left: 50%; bottom: 22px; transform: translateX(-50%); }
+#workshop summary { list-style: none; }
+#build { top: 142px; }
+#workshop > [value=tunnel] { top: 216px; }
+#stairs { top: 290px; }
+#workshop > [value=fill] { top: 364px; }
+#workshop.garden > :not(:has(#stairs)) { display: none; }
+#workshop.garden #stairs { top: 142px; }
+#workshop div {
+  position: fixed; left: 92px; top: 142px; padding: 10px; width: 180px; display: grid; gap: 4px;
+  background: rgba(252, 247, 234, .9); border-radius: 18px; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
+}
+#workshop div button, #workshop div summary {
+  font: inherit; color: inherit; text-align: left; padding: 6px 12px; cursor: pointer;
+  background: none; border: 0; border-radius: 999px;
+}
+#stairs + div { top: 290px; }
+#workshop div details { position: relative; }
+#workshop div summary::after { content: '▸'; float: right; }
+#workshop div details div { position: absolute; left: calc(100% + 16px); top: -10px; width: 130px; }
+#workshop div button:hover, #workshop div summary:hover, #workshop div details[open] summary { background: rgba(110, 90, 60, .14); }
+#workshop div button.chosen, #dev .chosen { background: #6f9152; color: #fff; }
+#workshop > details > summary.chosen, #workshop > button.chosen { background: #cfe3b4; box-shadow: 0 0 0 4px #6f9152; }
+#workshop[hidden], #deselect[hidden] { display: none; }
+#idle:hover, #queen:hover, #wiki:hover, #deselect:hover, #workshop > details > summary:hover, #workshop > button:hover { background: #fff; }
+#idle svg, #queen svg, #wiki svg, #deselect svg, #workshop svg { display: block; width: 100%; height: 100%; }
+.stock.empty { color: #b3261e; }
+/* Clicks go through its empty parts, to the map. */
+#corner { position: fixed; right: 16px; top: 16px; display: flex; align-items: flex-start; gap: 14px; pointer-events: none; }
+#dev, nav a { pointer-events: auto; }
+#dev { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); padding: 4px; display: flex; }
+#dev strong { padding: 5px 4px 5px 13px; color: #82705a; }
+nav { display: grid; gap: 12px; }
+nav a {
+  position: relative; z-index: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+  border: 3px solid #fcf7ea; box-shadow: 0 4px 18px rgba(30, 20, 10, .3);
+  font-size: 21px; color: #fff6e2; text-decoration: none; text-shadow: 0 1px 4px #1a0d05;
+}
+nav svg { position: absolute; inset: 0; z-index: -1; }
+nav .soil { background: #96683f; }
+nav .soil + .soil { background: #64422a; }
+nav .soil + .soil + .soil { background: #38231a; }
+#dev button {
+  font: inherit; color: inherit; display: flex; align-items: center; gap: 5px; padding: 5px 13px; cursor: pointer;
+  background: none; border: 0; border-radius: 999px;
+}
+#dev svg { width: 18px; height: 18px; }
+#dev button:hover:not(.chosen) { background: rgba(110, 90, 60, .14); }
+#skipping {
+  margin: 16px auto; padding: 14px 18px; border: 0; display: none; gap: 14px; align-items: center; color: inherit;
+  background: rgba(252, 247, 234, .95); border-radius: 999px; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
+}
+#skipping[open] { display: flex; }
+#skipping::backdrop { background: rgba(30, 20, 10, .25); }
+#skipping progress { width: 260px; accent-color: #6f9152; }
+#skipping button { font: inherit; color: #fff; background: #6f9152; border: 0; border-radius: 999px; padding: 5px 13px; cursor: pointer; }
+nav a:hover { filter: brightness(1.12); }
+nav a.here { box-shadow: 0 0 0 4px #6f9152; }
+
+#laying {
+  position: fixed; right: 86px; top: 16px; padding: 14px 18px; width: 260px;
+  display: grid; gap: 8px;
+  background: rgba(252, 247, 234, .9); border-radius: 18px; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
+}
+#laying[hidden] { display: none; }
+#laying label { display: flex; flex-wrap: wrap; justify-content: space-between; }
+#laying input { width: 100%; margin: 2px 0 0; accent-color: #6f9152; }
+#laying label[hidden] { display: none; }
+#laying.warning small { color: #b3261e; }
+#laying output { font-weight: 500; }
+#laying label:has(:disabled) { opacity: .45; }
+#laying small { color: #82705a; font-weight: 500; }

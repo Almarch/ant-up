@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark ant · Ant up!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<nav id="menu"></nav>
+<main>
+<h1>Dark ant</h1>
+<p class="lead">A busy people that can do nearly everything.</p>
+
+<p class="note"><strong>This is the basic species, and the whole wiki is built around her.</strong> Unless a page says otherwise, "an ant" means a dark ant. The other species can be played too: their own pages tell what sets them apart.</p>
+<p>She starts from a real one, the black garden ant, <em>Lasius niger</em>: a lone queen who founds her nest by herself, a dark and busy people, and herds of aphids kept for their honeydew.</p>
+<p>She also borrows the best tricks of other species from all over the world:</p>
+<ul>
+<li><strong>The majors</strong>, with their oversized heads, from <em>Messor barbarus</em> and <em>Pheidole pallidula</em>.</li>
+<li><strong>The <a href="economy.html#mill">ant bread</a></strong>, from <em>Messor barbarus</em>, a harvester that grinds seeds.</li>
+<li><strong>The temper</strong>, from <em>Pheidole pallidula</em>: small, numerous, and never impressed by the size of an intruder.</li>
+<li><strong>The <a href="fungus.html#farmed-fungus">fungus</a></strong>, grown on cut leaves, from <em>Atta cephalotes</em>.</li>
+<li><strong>The <a href="#honeypots">honeypots</a></strong>, living jars hanging from the ceiling, from <em>Camponotus inflatus</em>.</li>
+<li><strong>The artillery</strong>, jets of formic acid, from <em>Formica rufa</em>.</li>
+</ul>
+
+<h2 id="castes">Castes</h2>
+<div class="gallery large tall">
+  <figure data-scene='{"ground": "garden", "zoom": 1.75, "units": [{"type": "worker", "moving": true, "speed": 50, "dy": -80}, {"type": "queen", "moving": true, "speed": 50, "dx": 12, "dy": -9}, {"type": "major", "moving": true, "speed": 50, "dy": 72}]}'><canvas></canvas><figcaption>A worker, the queen and a major</figcaption></figure>
+</div>
+<ul>
+<li><strong>Worker.</strong> Does everything but grind. Sprays formic acid.</li>
+<li><strong>Queen.</strong> There is only one. She lays, and stores food.</li>
+<li><strong>Major.</strong> Oversized head: grinds seeds, tanks the fights, and blocks galleries.</li>
+</ul>
+
+<p>You control them all, and <strong>every one of them can climb plants</strong>, even the queen and the <a href="#honeypots">honeypots</a>.</p>
+
+<h2 id="right-of-way">Right of way</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "gallery", "zoom": 1.9, "far": 430, "units": [{"type": "major", "dy": 15}]}'><canvas></canvas><figcaption>Nothing gets past a major in a gallery, friend or foe</figcaption></figure>
+</div>
+
+<h2 id="brood">Brood</h2>
+<div class="gallery small">
+  <figure data-scene='{"ground": "nest", "zoom": 3.0, "units": [{"type": "egg"}]}'><canvas></canvas><figcaption>Egg</figcaption></figure>
+  <figure data-scene='{"ground": "nest", "zoom": 2.6, "units": [{"type": "larva"}]}'><canvas></canvas><figcaption>Larva</figcaption></figure>
+  <figure data-scene='{"ground": "nest", "zoom": 2.4, "units": [{"type": "cocoon"}]}'><canvas></canvas><figcaption>Cocoon</figcaption></figure>
+</div>
+<ul>
+<li>Select the queen to set <strong>how often she lays</strong>.</li>
+<li>Another slider sets <strong>the share of majors</strong> among her eggs. Outside a royal chamber, she lays workers only. <a href="#winged-ants">Winged ants</a> come by themselves.</li>
+<li>An egg costs proteins, and larvae eat some too. A larva then turns into a cocoon, and the cocoon into an adult. Majors and winged ants take longer, and eat more.</li>
+<li><strong>The nursery is for eggs and larvae, the hatchery for cocoons</strong>: they grow faster there, depending on the <a href="anthill.html#floors">floor</a>.</li>
+</ul>
+
+<h2 id="winged-ants">Winged ants</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "nest", "zoom": 1.5, "units": [{"type": "princess", "winged": true, "moving": true, "speed": 40, "dy": -20, "dx": 30}, {"type": "prince", "winged": true, "moving": true, "speed": 40, "dy": 38, "dx": -30}]}'><canvas></canvas><figcaption>A princess and a prince: royal blood, and not much taste for work</figcaption></figure>
+</div>
+<ul>
+<li><strong>Princesses</strong> look just like the queen when she landed. <strong>Princes</strong> are no larger than workers. An egg turns into one or the other at random.</li>
+<li><strong>Build them a <a href="anthill.html#rooms">princely chamber</a></strong>: they find their way there, and only count once they are in.</li>
+<li><strong>The first one comes early.</strong> At 50, 60, 70, 80 and 90 ants, the queen lays a royal egg if nobody lives in the princely chamber yet.</li>
+<li><strong>It takes royals to lead a colony.</strong> The queen alone is enough up to 100 ants. From there on, it owes <strong>one winged ant per hundred ants</strong>. The crown counts them all, queen included.</li>
+<li><strong>No royal left, and the colony is lost</strong>, your token with it. Somebody else leads your last ants.</li>
+</ul>
+<p class="warning"><strong>Warning:</strong> when a large colony lacks winged ants, its queen lays nothing else. No more workers, and stores that melt away: plan ahead.</p>
+
+<h2 id="honeypots">Honeypots</h2>
+<div class="gallery large">
+  <figure data-room="honeypot_hall" data-perches><canvas></canvas><figcaption>In the honeypot hall: a honeypot in the making, and a full one</figcaption></figure>
+</div>
+<ul>
+<li><strong>None is born.</strong> Send a worker onto a free stalactite of the honeypot hall: it hangs there and waits.</li>
+<li><strong>It becomes a honeypot, for good, as soon as another ant brings it honeydew.</strong></li>
+</ul>
+
+</main>
+<script src="wiki.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

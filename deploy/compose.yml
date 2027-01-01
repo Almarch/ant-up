@@ -1,0 +1,43 @@
+name: ant-up
+
+x-domain: &domain ant-up.example   # the only place where the domain is written
+
+services:
+
+  app:
+    image: ghcr.io/almarch/ant-up:${VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      HOSTS: *domain
+      SECRET_KEY: ${SECRET_KEY:?run make up}
+    volumes:
+      - world:/data
+    stop_grace_period: 40s   # the time to save the world
+
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on: [app, certbot]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro,z
+      - certs:/etc/letsencrypt:ro
+    # Reads the renewed certificate again twice a day.
+    command: sh -c "while sleep 12h; do nginx -s reload; done & exec nginx -g 'daemon off;'"
+
+  certbot:
+    image: certbot/certbot
+    restart: unless-stopped
+    environment:
+      DOMAIN: *domain
+    volumes:
+      - certs:/etc/letsencrypt
+    entrypoint: ["sh", "-c"]
+    # Only renews a certificate that is about to expire. Nginx passes the questions of Let's Encrypt on.
+    command: ["trap exit TERM; while :; do certbot renew; sleep 12h & wait $$!; done"]
+
+volumes:
+  world:
+  certs:

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat · Ant up!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<nav id="menu"></nav>
+<main>
+<h1>Combat</h1>
+<p class="lead">Every creature strikes once per second. Numbers win, and so does the right caste.</p>
+
+<p>A ladybird takes 4 or 5 workers, a spider about 14 workers and 4 majors.</p>
+
+<h2 id="a-fight">A fight</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "garden", "zoom": 1.05, "units": [{"type": "ladybird", "dx": -30, "strikes": "melee"}, {"type": "worker", "dx": -165, "dy": -66, "angle": 0.45, "strikes": "acid"}, {"type": "worker", "dx": -168, "dy": 62, "angle": -0.42, "strikes": "acid", "phase": 31}, {"type": "major", "dx": 143, "dy": 4, "angle": 3.12, "strikes": "melee", "phase": 3}]}'><canvas></canvas><figcaption>The major tanks, while minor workers prefer to fight from a distance</figcaption></figure>
+</div>
+<ul>
+<li><strong>Right click an enemy</strong> to send your ant into battle.</li>
+<li><strong>No ant fights alone</strong>: those nearby rush to help.</li>
+<li><strong>Wounds heal quickly</strong> once the fight is over.</li>
+<li>When two colonies meet, <strong>a green disc marks your ants, a red triangle the others</strong>.</li>
+</ul>
+
+<h2 id="who-attacks-whom">Who attacks whom</h2>
+<ul>
+<li><strong>An anthill attacks its intruders on sight</strong>: any creature in its rooms and galleries, except springtails, silverfish and woodlice, which are tolerated. The amazons do the same at home. Ants that are selected, loaded or hanging do not join.</li>
+<li>The spider and the <a href="creatures.html#mantis">praying mantis</a> attack ants on sight. Ladybirds and their larvae attack aphids, not ants, and devour them with one bite.</li>
+<li><strong>A harmless insect that is struck runs away</strong> at full speed. Aphids do not move.</li>
+<li>Whatever flies is out of reach.</li>
+<li><strong>You are not alone in the garden.</strong> Other colonies of dark ants grow in their own corner. They leave you in peace, as long as you stay out of their nest.</li>
+</ul>
+
+<h2 id="raids">Raids</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "gallery", "zoom": 1.7, "units": [{"type": "amazon_worker", "moving": true, "speed": 100, "dy": 15}, {"type": "cocoon", "held": true}]}'><canvas></canvas><figcaption>It will never know</figcaption></figure>
+</div>
+<ul>
+<li><strong>Brood belongs to the last ant that touched it</strong>, even for a moment. Carry a cocoon away, or feed a larva, and the ant that hatches is yours. Dark ants and amazons make slaves of each other that way.</li>
+<li><strong>The brood of thief ants makes no slaves</strong>: right click it, and your ant destroys it. They return the favour: they eat yours.</li>
+<li><strong>Kill a queen, and all her brood is yours.</strong> Only the last blow counts.</li>
+<li>Right click the eggs, larvae and cocoons of another colony to grab them. Expect some resistance.</li>
+<li>It works both ways: keep an eye on yours.</li>
+</ul>
+
+<h2 id="dead-insects">Dead insects</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "garden", "zoom": 0.95, "units": [{"type": "dead_grasshopper", "left": 0.75, "dx": 0, "dy": 0}, {"type": "worker", "dx": -60, "dy": -58, "angle": 1.3, "strikes": "melee", "grinding": true, "phase": 20}, {"type": "worker", "dx": 5, "dy": -62, "angle": 1.7, "strikes": "melee", "grinding": true, "phase": 37}, {"type": "worker", "dx": 62, "dy": -52, "angle": 2.1, "strikes": "melee", "grinding": true, "phase": 54}, {"type": "worker", "dx": -30, "dy": 60, "angle": -1.4, "strikes": "melee", "grinding": true, "phase": 71}, {"type": "worker", "dx": 45, "dy": 58, "angle": -1.8, "strikes": "melee", "grinding": true, "phase": 88}, {"type": "worker", "moving": true, "speed": 70, "hauls": [-300, -135, 0.2], "dy": -8}, {"type": "insect_piece", "held": true}, {"type": "worker", "moving": true, "speed": 70, "hauls": [-300, -120, 1.3], "dy": 38}, {"type": "insect_piece", "held": true}, {"type": "worker", "moving": true, "speed": 70, "hauls": [300, 150, 0.7], "dy": 12}, {"type": "insect_piece", "held": true}]}'><canvas></canvas><figcaption>A grasshopper is a feast: everyone comes to help themselves</figcaption></figure>
+</div>
+<ul>
+<li><strong>A dead insect stays where it fell</strong>, on its back, and shrinks as it is carved. An ant takes <strong>one protein at a time</strong> to the granary, the hunter first.</li>
+<li>Right click a dead insect to carve it. <strong>Carving is an example that others follow, a fight is not</strong>: it ends with the enemy.</li>
+<li><strong>Dead ants are food too</strong>, yours as well as theirs. The bigger they were, the more they feed.</li>
+<li><strong>Predators clean their plate</strong>: nothing is left of the ants they kill.</li>
+<li>Eggs, larvae, cocoons and aphids leave nothing.</li>
+</ul>
+</main>
+<script src="wiki.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

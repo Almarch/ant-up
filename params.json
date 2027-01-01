@@ -1,0 +1,285 @@
+{
+  "clock": {
+    "speed": 1,
+    "step_seconds": 1,
+    "least_step_seconds": 0.35,
+    "save_every_seconds": 5,
+    "max_steps_per_visit": 40,
+    "rest_after_seconds": 120,
+    "skip_step_seconds": {"meetings": 20, "strolls": 60}
+  },
+  "start": {
+    "sugar": 100,
+    "protein": 100
+  },
+  "players": {
+    "least": 10,
+    "most": 20,
+    "dark_ants_per_parasite": 4,
+    "days_away": 3,
+    "enter_within_seconds": 600,
+    "order_within_seconds": 60,
+    "gap": 6000,
+    "bush_within": 2500,
+    "pit_gap": 1500,
+    "lairs": 3,
+    "lairs_within": [3000, 4200]
+  },
+  "new_world": {
+    "plants": 140,
+    "rocks": 160,
+    "woodlice": [3, 6],
+    "caterpillars": 2,
+    "insects_in_plants": {"caterpillar": 5, "mantis": 3, "zombie_worker": 6}
+  },
+  "thief": {
+    "economy": 0.1,
+    "photosynthesis_per_room": 100,
+    "start_workers": 2,
+    "start_sugar": 20,
+    "max_clods": 30,
+    "noticed_by_ai": 0.3333333,
+    "loot": {
+      "crumb": {"protein": 0.1, "speed": 1},
+      "egg": {"protein": 0.3, "speed": 1},
+      "larva": {"protein": 1, "speed": 0.8},
+      "cocoon": {"protein": 2, "speed": 0.6},
+      "dead_springtail": {"protein": 1, "speed": 0.8},
+      "thief_egg": {"protein": 0.1, "speed": 1},
+      "thief_larva": {"protein": 0.3, "speed": 1},
+      "thief_pupa": {"protein": 0.5, "speed": 1}
+    }
+  },
+  "ai": {
+    "population": 500,
+    "slack": 50,
+    "territory": 6000,
+    "hunting_ground": 3000,
+    "think_seconds": 5,
+    "minutes_between_eggs": 1,
+    "majors": 12,
+    "rooms": {"granary": 3, "hatchery": 6, "honeypot_hall": 9, "fungus_garden": 12, "nursery": 15, "royal_chamber": 20, "mill": 28, "princely_chamber": 34},
+    "ants_per_site": 150,
+    "ants_per_exit": 200,
+    "ants_per_granary": 250,
+    "galleries_per_room": 1.4,
+    "sugar_per_ant": 1.2,
+    "honeypots": 0.12,
+    "ants_per_branch": 40,
+    "branches_per_bush": 8,
+    "least_bushes": 3,
+    "leaves_left": 0.5,
+    "shares": {"honeydew": 0.3, "dig": 0.4, "carcass": 0.3, "leaves": 0.25, "seeds": 0.08, "mill": 0.08}
+  },
+  "units": {
+    "worker": {"speed": 85, "reach": 20, "body": [22, 12], "life": 10, "melee": 1.5, "acid": 0.4},
+    "major": {"speed": 50, "reach": 46, "body": [29, 18], "life": 35, "melee": 2},
+    "honeypot": {"speed": 10, "reach": 20, "body": [45, 30], "life": 10},
+    "queen": {"speed": 30, "reach": 34, "body": [48, 20], "life": 100},
+    "spider": {"speed": 135, "reach": 45, "body": [60, 45], "life": 200, "melee": 34, "blows_per_second": 2},
+    "ladybird_egg": {"body": [10, 8], "life": 1},
+    "ladybird_larva": {"speed": 40, "reach": 60, "body": [64, 24], "life": 50, "melee": 2},
+    "ladybird_pupa": {"body": [46, 36], "life": 40},
+    "ladybird": {"speed": 60, "flight": 260, "reach": 66, "body": [71, 64], "life": 60, "melee": 2.5},
+    "grasshopper": {"speed": 400, "body": [140, 30], "life": 40},
+    "small_woodlouse": {"speed": 55, "body": [40, 23], "life": 20},
+    "woodlouse": {"speed": 45, "body": [66, 38], "life": 40},
+    "big_woodlouse": {"speed": 35, "body": [96, 55], "life": 80},
+    "caterpillar_egg": {"body": [8, 8], "life": 1},
+    "caterpillar": {"speed": 25, "body": [205, 34], "life": 60},
+    "caterpillar_pupa": {"body": [24, 24], "life": 40},
+    "mantis": {"speed": 110, "reach": 60, "body": [200, 45], "life": 500, "melee": 20},
+    "butterfly": {"flight": 120, "body": [60, 70], "life": 10},
+    "firebug": {"speed": 40, "body": [22, 12], "life": 6},
+    "young_firebug": {"speed": 40, "body": [16, 9], "life": 4},
+    "baby_firebug": {"speed": 40, "body": [10, 6], "life": 2},
+    "springtail": {"speed": 50, "body": [11, 5], "life": 2},
+    "silverfish": {"speed": 220, "body": [42, 20], "life": 10},
+    "zombie_worker": {"body": [22, 12]},
+    "amazon_worker": {"speed": 100, "reach": 33, "body": [30, 15], "life": 15, "melee": 15},
+    "amazon_queen": {"speed": 35, "reach": 47, "body": [60, 25], "life": 150, "melee": 15},
+    "thief_worker": {"speed": 60, "reach": 7, "body": [7, 4], "life": 2, "melee": 0.5},
+    "thief_queen": {"speed": 30, "reach": 16, "body": [20, 7], "life": 10},
+    "thief_egg": {"body": [2, 1.7], "life": 1},
+    "thief_larva": {"body": [4.7, 2.7], "life": 1},
+    "thief_pupa": {"body": [6, 3.3], "life": 1},
+    "mealybug": {"body": [5, 3.5], "life": 2},
+    "baby_mealybug": {"body": [4, 2.8], "life": 1},
+    "small_baby_mealybug": {"body": [3, 2], "life": 1},
+    "princess": {"speed": 30, "reach": 34, "body": [48, 20], "life": 60},
+    "prince": {"speed": 85, "reach": 20, "body": [22, 12], "life": 10},
+    "amazon_princess": {"speed": 35, "reach": 47, "body": [60, 25], "life": 90},
+    "amazon_prince": {"speed": 85, "reach": 20, "body": [22, 12], "life": 15},
+    "aphid": {"body": [14, 9], "life": 10},
+    "baby_aphid": {"body": [9, 6], "life": 2},
+    "small_baby_aphid": {"body": [7, 5], "life": 2},
+    "egg": {"body": [6, 5], "life": 1},
+    "larva": {"body": [14, 8], "life": 1},
+    "cocoon": {"body": [19, 10], "life": 1},
+    "amazon_egg": {"body": [8, 6], "life": 1},
+    "amazon_larva": {"body": [19, 11], "life": 1},
+    "amazon_cocoon": {"body": [26, 14], "life": 1}
+  },
+  "building": {
+    "sizes": {"tiny": [77, 53], "small": [230, 158], "medium": [320, 220], "big": [430, 296]},
+    "hours_per_room": {"tiny": 2, "small": 2, "medium": 3, "big": 5},
+    "hours_per_100_px_of_gallery": 0.25,
+    "hours_to_fit_out": 1,
+    "stint_seconds": 45,
+    "seconds_to_dig_a_clod": 5,
+    "clod_body": [9, 8]
+  },
+  "combat": {
+    "melee_places": 2,
+    "acid_range": 120,
+    "help": 300,
+    "sight": 300,
+    "flight": 260,
+    "healing_per_minute": 1
+  },
+  "selection": {"speed_factor": 1.5},
+  "stroll": {
+    "speed_factor": 0.4,
+    "reach": {"ant": 190, "spider": 150, "insect": 260},
+    "pause_seconds": [2, 9]
+  },
+  "speed_by_depth": {
+    "hatchery": [2, 1.75, 1.5],
+    "nursery": [1.5, 1.75, 2],
+    "fungus_garden": [1, 1.25, 1.5]
+  },
+  "fog": {
+    "sight": 1000,
+    "cell": 100
+  },
+  "plants": {
+    "pieces_per_leaf": 3,
+    "pieces_per_rosette_leaf": 30,
+    "photosynthesis_per_piece": 1,
+    "photosynthesis_per_drop_per_minute": 10
+  },
+  "aphids": {
+    "minutes": {"small_baby_aphid": 30, "baby_aphid": 30, "aphid": 30, "small_baby_mealybug": 30, "baby_mealybug": 30, "mealybug": 30}
+  },
+  "wild": {
+    "springtail": {"leave_chance": 0.1},
+    "ladybird": {
+      "stay_minutes": 5, "bite_seconds": 1, "feast": 10, "rest_minutes": 60,
+      "worth": {"aphid": 1, "baby_aphid": 0.5, "small_baby_aphid": 0.3333333}
+    },
+    "caterpillar": {"seconds_per_piece": 600},
+    "mantis": {"sight": 550},
+    "zombie_fungus": {"chance": 0.2, "incubation_hours": 24, "bloom_hours": 24},
+    "antlion": {"radius": [110, 150], "avoided": 0.9},
+    "firebug": {"group": [5, 8], "near": 600, "spread": 130},
+    "silverfish": {"leg": [500, 1500], "scent": 1500, "enter_chance": 0.5, "leave_chance": 0.1, "most": 6}
+  },
+  "population": {
+    "every_seconds": 60,
+    "glance_seconds": 5,
+    "view": [30000, 17000],
+    "per_view": {"rosettes": 18, "seeds": 293, "antlions": 5, "firebug_groups": 2, "grasshopper": 1, "silverfish": 2, "lairs": 8},
+    "carcass_hours": 24,
+    "leaves_per_branch_per_day": 3,
+    "rosette_stage_days": 2,
+    "per_plant_per_day": {"ladybird_egg": 0.1, "caterpillar_egg": 0.1, "mantis": 0.05},
+    "days_to_stay": {"ladybird": 2, "mantis": 2, "ladybird_larva": 2},
+    "antlion_days": 6,
+    "firebugs": {"firebug": 3, "young_firebug": 2, "baby_firebug": 1},
+    "springtails": {"small": 1, "medium": 2, "big": 3},
+    "springtail_days": 3,
+    "worker_days_per_fungus": 2000,
+    "ruin_hours": {"bare": 24, "fallen": 48, "gone": 72, "galleries": 96},
+    "lair_hours": 24,
+    "lair_gap": 1500,
+    "spider_chance": 0.3333333
+  },
+  "stages": {"ladybird_egg": 30, "ladybird_pupa": 60, "caterpillar_egg": 30, "caterpillar_pupa": 60, "butterfly": 2880},
+  "growth": {
+    "ladybird_larva": {"meals": 30, "steps": 4, "size": [0.35, 1], "life": [8, 50], "melee": [0.5, 2], "protein": [2, 8]},
+    "caterpillar": {"meals": 300, "size": [0.2, 1], "life": [5, 60], "protein": [1, 20]}
+  },
+  "honeydew": {
+    "drops_per_ant": 10,
+    "drops_per_sugar": 10
+  },
+  "storage": {
+    "honeypots": {"tiny": 6, "small": 6, "medium": 9, "big": 12},
+    "sugar": {"honeypot": 20, "queen": 100, "thief_queen": 20},
+    "protein": {"small": 50, "medium": 100, "big": 150, "queen": 100, "thief_granary": 20}
+  },
+  "food": {
+    "hours_per_sugar_per_ant": 5
+  },
+  "mill": {
+    "grass": {"major_hours": 5, "protein": 5, "body": [14, 5]},
+    "dandelion": {"major_hours": 4, "protein": 3, "body": [12, 5]},
+    "clover": {"major_hours": 6, "protein": 8, "body": [10, 8]},
+    "birch": {"major_hours": 7, "protein": 8, "body": [14, 14]},
+    "daisy": {"major_hours": 10, "protein": 10, "body": [17, 9]},
+    "spruce": {"major_hours": 16, "protein": 20, "body": [19, 8]}
+  },
+  "prey": {
+    "springtail": {"protein": 1},
+    "silverfish": {"protein": 5},
+    "firebug": {"protein": 3},
+    "young_firebug": {"protein": 2},
+    "baby_firebug": {"protein": 1},
+    "small_woodlouse": {"protein": 4},
+    "woodlouse": {"protein": 8},
+    "big_woodlouse": {"protein": 14},
+    "ladybird_larva": {"protein": 8},
+    "ladybird_pupa": {"protein": 8},
+    "ladybird": {"protein": 10},
+    "grasshopper": {"protein": 15},
+    "caterpillar": {"protein": 20},
+    "caterpillar_pupa": {"protein": 20},
+    "spider": {"protein": 40},
+    "mantis": {"protein": 150},
+    "worker": {"protein": 2},
+    "honeypot": {"protein": 2},
+    "major": {"protein": 4},
+    "princess": {"protein": 4},
+    "prince": {"protein": 4},
+    "queen": {"protein": 10},
+    "amazon_worker": {"protein": 4},
+    "amazon_princess": {"protein": 4},
+    "amazon_prince": {"protein": 4},
+    "amazon_queen": {"protein": 10}
+  },
+  "fungus": {
+    "mash_seconds": 60,
+    "hours_per_leaf_piece": 10,
+    "protein_per_leaf_piece": 5
+  },
+  "brood": {
+    "places": {"tiny": 20, "small": 20, "medium": 30, "big": 40},
+    "egg_protein": 1,
+    "egg_minutes": 10,
+    "meal_minutes": 10,
+    "meal_protein": 1,
+    "larva_minutes": {"worker": 50, "major": 110, "princess": 110, "prince": 110, "amazon_worker": 80, "amazon_princess": 110, "amazon_prince": 110, "thief_worker": 50, "thief_queen": 110},
+    "cocoon_minutes": 10
+  },
+  "laying": {
+    "max_minutes_between_eggs": 300,
+    "first_winged_at": [50, 60, 70, 80, 90],
+    "ants_per_winged": 100
+  },
+  "quests": {
+    "stop_chance": 0.1,
+    "idle_share_of_stops": 0.1,
+    "neutral_stop_chance": 0.2,
+    "recruit_chance": 0.9,
+    "seed_radius": 600,
+    "neutral_weights": {"chain": 4, "bread": 2.5, "fungus": 2.5, "tend": 2.5, "husks": 2.5, "soil": 1},
+    "max_soil_clods": 20
+  },
+  "trophallaxis": {
+    "seconds": 1.2,
+    "detour": 90,
+    "detour_when_selected": 20,
+    "same_pair_rest_seconds": 10,
+    "rest_seconds": 2
+  }
+}

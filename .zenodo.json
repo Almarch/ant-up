@@ -1,0 +1,21 @@
+{
+  "title": "Ant up! - an ant colony game",
+  "description": "Ant up! is a multiplayer ant colony game played in the browser, served by Django. Ants follow the example of the player, recruit each other and work on their own. Three species can be played: the dark ant, the amazon ant and the thief ant.",
+  "upload_type": "software",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Marchal, Alexandre",
+      "orcid": "0000-0002-2865-9865"
+    }
+  ],
+  "keywords": [
+    "game",
+    "ants",
+    "collective intelligence",
+    "simulation",
+    "Django"
+  ],
+  "license": "GPL-3.0-only",
+  "access_right": "open"
+}

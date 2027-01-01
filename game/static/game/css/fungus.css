@@ -1,0 +1,63 @@
+/* The fungus garden: a grey, granular dome riddled
+   with deep alveoli. fungus.js only decides where the alveoli are. */
+
+.fungus {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  filter: brightness(.86);   /* matches the dimness painted in anthill.js */
+}
+
+/* Contact shadow on the chamber floor. */
+.fungus::before {
+  content: '';
+  position: absolute;
+  inset: 5% -4% -8% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(8, 10, 10, .75) 62%, transparent);
+}
+
+.fungus-body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 47% 53% 51% 49% / 54% 48% 52% 46%;
+  background:
+    radial-gradient(ellipse at 38% 28%, rgba(255, 255, 250, .55), transparent 48%),
+    radial-gradient(ellipse at 60% 78%, rgba(30, 34, 38, .75), transparent 58%),
+    #a3a59c;
+  box-shadow: inset -14px -22px 46px rgba(18, 22, 26, .85), inset 10px 12px 28px rgba(240, 246, 240, .3);
+  filter: url(#fungus-grain);
+}
+
+.alveolus {
+  position: absolute;
+  width: var(--size);
+  height: calc(var(--size) * var(--squash));
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  border-radius: 46% 54% 58% 42% / 55% 44% 56% 45%;
+  background: radial-gradient(ellipse at 50% 56%, #17191a 20%, #2b2e2d 46%, #5b5f5a 76%, #8a8e86 100%);
+  box-shadow:
+    0 0 0 calc(var(--size) * .055) rgba(196, 201, 193, .8),
+    0 calc(var(--size) * .05) calc(var(--size) * .12) calc(var(--size) * .07) rgba(233, 236, 226, .5),
+    inset 0 calc(var(--size) * .14) calc(var(--size) * .2) rgba(0, 0, 0, .6);
+}
+
+/* Faint blue light, the mystery of the room. */
+.fungus::after {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(110, 190, 255, .1) 55%, rgba(110, 190, 255, .09) 78%, transparent);
+  mix-blend-mode: screen;
+}
+
+/* Fresh white hyphae. */
+.hyphae {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(250, 252, 246, .85), rgba(240, 246, 240, .3) 55%, transparent);
+}
