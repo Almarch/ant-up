@@ -61,6 +61,7 @@ On a server with Docker and `make`, whose ports 80 and 443 are open and to which
 ```sh
 git clone https://github.com/almarch/ant-up.git && cd ant-up/deploy
 # the domain, ant-up.fr, is at the top of compose.yml
+make .env     # once: then add TURNSTILE_SITE_KEY=… and TURNSTILE_SECRET=… in there, from Cloudflare, to keep robots away
 make cert     # once: the certificate, renewed by itself afterwards
 make up
 ```

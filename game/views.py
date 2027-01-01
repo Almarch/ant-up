@@ -33,7 +33,8 @@ def welcome(request):
     token = request.COOKIES.get('token')
     player = players.led_by(token)
     response = render(request, 'game/welcome.html', {
-        'player': player, 'lost': token and not player, 'refusals': {species: players.refusal(species) for species in players.QUEEN}, 'rules': PARAMS['players']})
+        'player': player, 'lost': token and not player, 'refusals': {species: players.refusal(species) for species in players.QUEEN}, 'rules': PARAMS['players'],
+        'turnstile': settings.TURNSTILE_SITE_KEY})
     if not player:
         response.delete_cookie('token')
     return response

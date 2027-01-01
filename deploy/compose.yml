@@ -10,6 +10,8 @@ services:
     environment:
       HOSTS: *domain
       SECRET_KEY: ${SECRET_KEY:?run make up}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}   # against robots: both from Cloudflare, in .env
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
     volumes:
       - world:/data
     stop_grace_period: 40s   # the time to save the world

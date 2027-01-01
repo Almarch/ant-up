@@ -8,6 +8,7 @@ DEBUG = os.environ.get('DEBUG', '1') == '1'
 SECRET_KEY = 'local-development-only' if DEBUG else os.environ['SECRET_KEY']
 DEV_TOOLS = False   # the "Dev" menu: no fog, and time skips
 ALLOWED_HOSTS = os.environ.get('HOSTS', 'localhost,127.0.0.1').split(',')
+TURNSTILE_SITE_KEY, TURNSTILE_SECRET = os.environ.get('TURNSTILE_SITE_KEY'), os.environ.get('TURNSTILE_SECRET')   # without them, robots can play too
 
 INSTALLED_APPS = [
     'django.contrib.staticfiles',
@@ -15,6 +16,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'game.humans.humans_only',
     'game.memory.one_at_a_time',
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.common.CommonMiddleware',
