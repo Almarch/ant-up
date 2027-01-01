@@ -29,7 +29,7 @@
 
 ## How it is built
 
-- It stands alone: open `doc/index.html` in a browser, or put the folder on any web server (GitHub Pages later). The game also serves it at `/doc/`, and the open book of the game
+- It stands alone: open `doc/index.html` in a browser, or put the folder on any web server (each release publishes it on GitHub Pages). The game also serves it at `/doc/`, and the open book of the game
   opens it in a tab.
 - `python manage.py build_wiki` copies in there what it takes from the game: `game.js` (the drawing modules in one classic script, since browsers do not load modules from plain files, one medium room
   of each type, and the icons of the page) and `fungus.css`. It also updates the numbers of the pages and of these specifications, and the diagrams of [Database](database.md).

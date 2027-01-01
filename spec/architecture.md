@@ -128,7 +128,10 @@ The wiki (`doc/`) is a static site that stands alone: see [The wiki](wiki.md). `
 
 ## Toward deployment
 
-- `config/settings.py` holds development values (`SECRET_KEY`, `DEBUG`, `DEV_TOOLS`, `ALLOWED_HOSTS`).
+- `config/settings.py` is made for development, and reads `DEBUG`, `SECRET_KEY`, `HOSTS` (separated by commas) and `DATABASE` (path of the file) from the environment. The `Dockerfile` sets `DEBUG=0`: the server then refuses to start without a `SECRET_KEY`.
+- The image runs gunicorn with one worker, and keeps the world in the volume `/data`. Without `DEBUG`, Django serves the static files itself (`config/urls.py`).
+- **Continuous integration** (`.github/workflows/ci.yml`): every pull request to `main` runs the tests, looks for a missing migration and builds the image.
+- **Releases** (`release.yml`): a push to `main` with a new number in `game/_version.py` runs all that again, publishes the image to `ghcr.io/almarch/ant-up`, then creates the tag and the GitHub release, which Zenodo archives with `.zenodo.json`. The wiki goes to GitHub Pages.
 - The world lives in the memory of one process: there can only be one server, with a single worker.
 - The cookie of the token has to be marked `Secure` once the game is served by HTTPS.
 

@@ -2876,6 +2876,7 @@ class WorldTests(TestCase):
         Antlion.objects.all().delete()
         player, now = Player.objects.filter(ai=True).last(), 0   # the other one has its own herd, far away
         queen = player.units.get(type__slug='queen')
+        aphid = queen.cargo
         while not Room.objects.filter(owner=player, type__slug='spider_lair').exists() and now < 7200:
             now += 1
             world.act(world.due(now), now)
@@ -2885,7 +2886,7 @@ class WorldTests(TestCase):
                 ai.play(now)
         self.assertTrue(Room.objects.filter(owner=player, type__slug='spider_lair').exists())
         self.assertIsNone(queen.cargo)
-        self.assertEqual(Unit.objects.filter(type__slug='small_baby_aphid', branch__isnull=False).count(), 2)   # its aphid was set on a bush
+        self.assertIsNotNone(aphid.branch)   # set on a bush
         ai.play(now + 10)
         self.assertEqual(Laying.objects.get(queen=queen).minutes, PARAMS['ai']['minutes_between_eggs'])
 

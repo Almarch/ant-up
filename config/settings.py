@@ -1,12 +1,13 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Local development settings: single player, no authentication, localhost only.
-SECRET_KEY = 'local-development-only'
-DEBUG = True
+# Local development by default. The image sets DEBUG=0, and then wants a SECRET_KEY and HOSTS.
+DEBUG = os.environ.get('DEBUG', '1') == '1'
+SECRET_KEY = 'local-development-only' if DEBUG else os.environ['SECRET_KEY']
 DEV_TOOLS = False   # the "Dev" menu: no fog, and time skips
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = os.environ.get('HOSTS', 'localhost,127.0.0.1').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.staticfiles',
@@ -32,7 +33,7 @@ TEMPLATES = [{
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DATABASE', BASE_DIR / 'db.sqlite3'),
         # Take the write lock up front: several tabs may advance the world at once.
         'OPTIONS': {'transaction_mode': 'IMMEDIATE', 'timeout': 10},
     }
