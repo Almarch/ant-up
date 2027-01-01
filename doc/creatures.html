@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creatures · Ant up!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<nav id="menu"></nav>
+<main>
+<h1>Creatures</h1>
+<p class="lead">Everything that lives around the colony: a herd to raise, prey to hunt, and a few monsters.</p>
+<p>Next to a worker, most insects are giants. The firebug is about as long, only its young, the springtail and the root mealybug are smaller.</p>
+
+<h2 id="on-the-plants">On the plants</h2>
+<h3 id="aphids">Aphids</h3>
+<div class="gallery large">
+  <figure data-scene='{"ground": "branch", "zoom": 3.7, "units": [{"type": "small_baby_aphid", "dx": -38, "ripens": true}, {"type": "baby_aphid", "dx": -7, "ripens": true}, {"type": "aphid", "dx": 34, "ripens": true}]}'><canvas></canvas><figcaption>Sugar in the making, the lifeblood of the colony</figcaption></figure>
+</div>
+<p>The herd of the colony. They never move by themselves.</p>
+<p>They are born pinkish, turn yellow, then green. Adults have babies of their own, as long as there is room around them.</p>
+
+<ul>
+<li>All three make <a href="economy.html#honeydew">honeydew</a>. They only grow and breed where they feed: aphids on a plant, root mealybugs in their room. Milking them or not changes nothing.</li>
+<li><strong>An aphid cannot be put down on the stem of a bush, nor on the leaves of a rosette</strong>: it would make nothing there.</li>
+</ul>
+
+<h3 id="ladybird">Ladybird</h3>
+<div class="gallery large">
+  <figure data-scene='{"ground": "branch", "zoom": 3.8, "units": [{"type": "ladybird_egg"}]}'><canvas></canvas><figcaption><strong>Egg.</strong> A golden promise of trouble</figcaption></figure>
+  <figure data-scene='{"ground": "branch", "zoom": 1.9, "units": [{"type": "ladybird_larva", "dx": -30, "speed": 60, "size": 0.6, "feasts": 60}]}'><canvas></canvas><figcaption><strong>Larva.</strong> Still small, with a giant appetite</figcaption></figure>
+  <figure data-scene='{"ground": "branch", "zoom": 1.6, "units": [{"type": "ladybird_pupa"}]}'><canvas></canvas><figcaption><strong>Pupa.</strong> Enjoy the quiet while it lasts</figcaption></figure>
+  <figure data-scene='{"ground": "branch", "zoom": 1.15, "units": [{"type": "ladybird", "dx": -75, "speed": 60, "feasts": 125}]}'><canvas></canvas><figcaption><strong>Adult.</strong> The nightmare of your herd</figcaption></figure>
+</div>
+<ul>
+<li><strong>Eggs appear on plants that hold many aphids.</strong></li>
+<li><strong>The larva grows with each aphid it eats</strong>, and becomes more dangerous. Once full, it turns into a pupa, then into an adult.</li>
+<li><strong>Larva and adult eat in frenzies</strong>: a whole row of aphids, one bite each. They then rest for a long while.</li>
+<li>The adult is never full. Once the plant has none left, it flies to another one nearby.</li>
+<li>Ladybirds do not attack ants, but strike back. Nobody can reach one in flight.</li>
+</ul>
+
+<h3 id="caterpillar">Caterpillar</h3>
+<div class="gallery large">
+  <figure data-scene='{"ground": "branch", "zoom": 3.6, "units": [{"type": "caterpillar_egg"}]}'><canvas></canvas><figcaption><strong>Egg.</strong> Somebody is about to fall in love with your leaves</figcaption></figure>
+  <figure data-scene='{"ground": "branch", "zoom": 0.62, "units": [{"type": "caterpillar", "dx": -75, "speed": 25, "grazes": true}]}'><canvas></canvas><figcaption><strong>Caterpillar.</strong> A whole bush for breakfast, then the next one</figcaption></figure>
+  <figure data-scene='{"ground": "branch", "zoom": 1.35, "rise": 1.28, "units": [{"type": "caterpillar_pupa"}]}'><canvas></canvas><figcaption><strong>Chrysalis.</strong> Fast asleep, dreaming of wings</figcaption></figure>
+  <figure data-scene='{"ground": "garden", "zoom": 1, "units": [{"type": "butterfly", "flies": true, "dy": 45, "moving": true, "speed": 120}]}'><canvas></canvas><figcaption><strong>Butterfly.</strong> Out of reach, but so pretty</figcaption></figure>
+</div>
+<ul>
+<li><strong>Eggs appear on any plant.</strong></li>
+<li><strong>It devours the plant</strong>, slowly but without any pause. A bush recovers little by little. A daisy does not.</li>
+<li><strong>It grows in proportion to what it ate.</strong> It hatches twice as long as a worker, and ends ten times as long.</li>
+<li>When a plant is bare, it walks to the next one.</li>
+<li><strong>Once full, it turns into a chrysalis</strong>, which hangs from the branch, still and defenceless. Ants may hunt it.</li>
+<li><strong>A butterfly comes out of it</strong>, and flies away. It wanders over the garden, out of reach of any fight, then leaves after two days.</li>
+</ul>
+
+<h3 id="mantis">Praying mantis</h3>
+<div class="gallery large tall">
+  <figure data-scene='{"ground": "branch", "zoom": 0.72, "units": [{"type": "mantis", "dx": -10, "snaps": true}, {"type": "worker", "prey": true, "speed": 65, "angle": 3.1416}]}'><canvas></canvas><figcaption>She is praying. You should too</figcaption></figure>
+</div>
+<p><strong>The queen of the bushes, and the biggest boss of the garden.</strong> She strikes down any ant she sees. Her only mercy: she never leaves her plant.</p>
+<p>Bring an army, and your colony will feast for a long time: she is a mountain of proteins.</p>
+
+<h2 id="in-the-garden">In the garden</h2>
+<h3 id="firebug">Firebug</h3>
+<div class="gallery large">
+  <figure data-scene='{"ground": "garden", "zoom": 1.8, "units": [{"type": "firebug", "dx": 62, "dy": -8, "moving": true, "speed": 16}, {"type": "firebug", "dx": -4, "dy": -30, "angle": 0.2, "moving": true, "speed": 16}, {"type": "firebug", "dx": 6, "dy": 26, "angle": -0.15, "moving": true, "speed": 16}, {"type": "firebug", "dx": -66, "dy": 2, "angle": 0.1, "moving": true, "speed": 16}, {"type": "young_firebug", "dx": -34, "dy": 24, "angle": 0.05, "moving": true, "speed": 16}, {"type": "baby_firebug", "dx": -38, "dy": -22, "angle": 0.1, "moving": true, "speed": 16}]}'><canvas></canvas><figcaption>A family stroll, never in a hurry</figcaption></figure>
+</div>
+<ul>
+<li><strong>They wander over the garden in groups</strong>: one strolls, the others stay around it.</li>
+<li>Each group has a young one, two thirds as long, with black stumps instead of wings, and a tiny baby, all red. They do not grow up.</li>
+<li><strong>The easiest prey of the garden</strong>: harmless, frail, and slower than any worker even when they run away.</li>
+</ul>
+
+<h3 id="grasshopper">Grasshopper</h3>
+<div class="gallery large">
+  <figure data-scene='{"ground": "garden", "zoom": 0.55, "units": [{"dy": 40, "type": "grasshopper", "moving": true, "speed": 250}]}'><canvas></canvas><figcaption>Catch it if you can!</figcaption></figure>
+</div>
+<p>It travels by leaps. Harmless, but hard to catch.</p>
+
+<h3 id="antlion">Antlion</h3>
+<div class="gallery large tall">
+  <figure data-scene='{"ground": "pit", "zoom": 1.15, "units": [{"type": "worker", "moving": true, "speed": 85, "falls": true, "dy": 14}]}'><canvas></canvas><figcaption>Nice sand, isn't it?</figcaption></figure>
+</div>
+<p><strong>An ant that steps into its pit never gets out</strong>, however fast she runs, nor does what she was carrying. Nobody can fight an antlion: keep away.</p>
+<p>Your ants know the danger and walk around it. Nearly always.</p>
+
+<h2 id="underground">Underground</h2>
+<h3 id="springtail">Springtail</h3>
+<div class="gallery">
+  <figure data-scene='{"ground": "nest", "zoom": 3.4, "units": [{"type": "springtail", "moving": true, "speed": 30}]}'><canvas></canvas><figcaption>A tiny snack that comes by itself</figcaption></figure>
+</div>
+<ul>
+<li>Springtails <strong>only exist underground</strong>, in the finished rooms and galleries of the anthill. They never show up in the nest of <a href="thief-ant.html#nest">thief ants</a>.</li>
+<li>They wander through the rooms and galleries, and never go out. Ants do not attack them on their own.</li>
+</ul>
+
+<h3 id="root-mealybug">Root mealybug</h3>
+<div class="gallery">
+  <figure data-scene='{"ground": "root", "zoom": 5.6, "units": [{"type": "small_baby_mealybug", "flank": -1, "angle": -1.5708, "dy": -9, "ripens": true}, {"type": "baby_mealybug", "flank": -1, "angle": -1.5708, "dy": 6.5, "ripens": true}, {"type": "mealybug", "flank": 1, "angle": 1.5708, "dy": 0, "ripens": true}]}'><canvas></canvas><figcaption>Powdered like a cake, and just as sweet</figcaption></figure>
+</div>
+<p>The aphid of the depths, no longer than a <a href="thief-ant.html">thief ant</a>. It spends its life on a root, its beak in the sap, and never sees the light.</p>
+<ul>
+<li>Baby, young, adult: three ages, and they breed, just like <a href="#aphids">aphids</a>. Babies are pink and bare. Adults are covered with white wax, down to a fringe all around them.</li>
+<li>All of them make sweet drops. Thief ants raise them for that, in their <a href="thief-ant.html#mealybug-room">mealybug room</a>.</li>
+</ul>
+
+<h3 id="silverfish">Silverfish</h3>
+<div class="gallery">
+  <figure data-scene='{"ground": "gallery", "zoom": 1.6, "units": [{"type": "silverfish", "dy": 15, "moving": true, "speed": 220}]}'><canvas></canvas><figcaption>Always in a rush, and far too curious</figcaption></figure>
+</div>
+<ul>
+<li><strong>They run all over the garden</strong>, with a few pauses.</li>
+<li><strong>They look for anthills.</strong> They visit the rooms, on every floor, and leave some day.</li>
+<li>They are tolerated there: ants do not attack them on their own.</li>
+<li>Harmless and frail, but only caught while they pause.</li>
+</ul>
+
+<h3 id="woodlouse">Woodlouse</h3>
+<div class="gallery">
+  <figure data-scene='{"ground": "nest", "zoom": 1.2, "units": [{"type": "woodlouse", "moving": true, "speed": 45}]}'><canvas></canvas><figcaption>A gentle giant, looking for a quiet place</figcaption></figure>
+</div>
+<p>Harmless, in three sizes. They are tolerated in an anthill: ants do not attack them on their own.</p>
+
+<h3 id="spider">Spider</h3>
+<div class="gallery large">
+  <figure data-room="spider_lair"><canvas></canvas><figcaption><strong>Spider lair.</strong> Are you sure you want to go in?</figcaption></figure>
+</div>
+<p>A boss, confined to its lair as long as nobody goes in. Few who meet it come back.</p>
+<p>Spider lairs are not part of your anthill: their only way in is a burrow in the garden.</p>
+<p><strong>An empty lair is an opportunity</strong>: a queen can <a href="index.html#how-a-game-starts">found her anthill</a> there. But nothing tells it from an inhabited one before going in.</p>
+
+</main>
+<script src="wiki.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

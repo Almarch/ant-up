@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thief ant · Ant up!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<nav id="menu"></nav>
+<main>
+<h1>Thief ant</h1>
+<p class="lead">So small that nobody ever sees who did it.</p>
+
+<p class="note"><strong>Read this page next to that of the <a href="dark-ant.html">dark ant</a></strong>: thief ants live in her walls, and at her expense.</p>
+<p>She too comes from one single species, and a very real one: <em>Solenopsis fugax</em>, the European thief ant. In nature, she is known for:</p>
+<ul>
+<li><strong>Her size</strong>: among the smallest ants of Europe. Her workers are golden yellow and nearly blind, since they hardly ever see the sun.</li>
+<li><strong>Her address</strong>: right next to the nest of larger ants, or even inside it.</li>
+<li><strong>Her tunnels</strong>: she digs them as far as the brood of her neighbours, and steals it to eat it. They are too narrow for anybody to run after her.</li>
+<li><strong>Her queens</strong>: several of them often share the same nest.</li>
+<li><strong>Her cattle</strong>: small insects that suck the sap of roots, kept underground for their honeydew.</li>
+</ul>
+
+<h2 id="castes">Castes</h2>
+<div class="gallery large tall">
+  <figure data-scene='{"ground": "nest", "zoom": 5.1, "units": [{"type": "thief_queen", "moving": true, "speed": 18, "dx": -14, "dy": -19}, {"type": "thief_queen", "moving": true, "speed": 18, "dx": 23, "dy": -5}, {"type": "thief_worker", "moving": true, "speed": 18, "dx": -26, "dy": 9}, {"type": "thief_worker", "moving": true, "speed": 18, "dx": 2, "dy": 17}, {"type": "thief_worker", "moving": true, "speed": 18, "dx": 30, "dy": 13}]}'><canvas></canvas><figcaption>Two queens and three workers</figcaption></figure>
+</div>
+<ul>
+<li><strong>Worker.</strong> Golden yellow, three times smaller than a dark worker. Digs, steals, nurses, and raises root mealybugs. As for fighting, a <a href="creatures.html#springtail">springtail</a> is the most that she can hope to beat.</li>
+<li><strong>Queen.</strong> Black, and very slender. <strong>There can be many of them</strong>: each one lays, and stores up to <b data-p="storage.sugar.thief_queen">20</b> sugar. Those born in your nest start empty. More queens, more eggs, and a larger pantry: nothing limits their number.</li>
+</ul>
+
+<p>That is all: no major, no honeypot, no winged ant. But every queen is born with wings, and keeps them until her first egg.</p>
+
+<h2 id="brood">Brood</h2>
+<div class="gallery small">
+  <figure data-scene='{"ground": "nest", "zoom": 9, "units": [{"type": "thief_egg"}]}'><canvas></canvas><figcaption>Egg</figcaption></figure>
+  <figure data-scene='{"ground": "nest", "zoom": 7.8, "units": [{"type": "thief_larva"}]}'><canvas></canvas><figcaption>Larva</figcaption></figure>
+  <figure data-scene='{"ground": "nest", "zoom": 8.4, "units": [{"type": "thief_pupa"}]}'><canvas></canvas><figcaption>Pupa</figcaption></figure>
+</div>
+<ul>
+<li>Three times smaller than that of the dark ant, with a yellow tinge.</li>
+<li><strong>A share of the eggs are queens</strong>, if you wish: in a royal chamber, choose it with a slider, as dark ants do for their majors.</li>
+</ul>
+
+<h2 id="nest">An invisible nest</h2>
+<p>Three times smaller than the others, too. <strong>Nobody else gets in, and nobody else even sees it</strong>: neither the rooms, nor the galleries, nor their openings, in the garden or in the middle of a dark ant's own nursery.</p>
+<ul>
+<li><strong>Dig anywhere in the garden</strong>, with a worker, then link your galleries to those of your neighbours.</li>
+<li><strong>Too far to take the earth outside?</strong> With a clod in her mandibles, right click the floor of your hosts: she drops it right there. Her own nest, on the other hand, stays spotless.</li>
+<li><strong>One size of room</strong>, and few of them: royal chamber, nursery, hatchery, granary, mealybug room, and stairs.</li>
+<li><strong>The granary comes first.</strong> Queens do not store proteins: without it, whatever you steal has nowhere to go, and no egg is laid. Each one holds <b data-p="storage.protein.thief_granary">20</b>.</li>
+<li><strong>The only danger is a building site.</strong> If another colony digs through your nest, all of it collapses, and your ants find themselves in the open, in the middle of the new room. Awkward.</li>
+</ul>
+
+<h2 id="mealybug-room">Mealybug room</h2>
+<div class="gallery full">
+  <figure data-roots><canvas></canvas><figcaption>The hanging gardens, cattle included</figcaption></figure>
+</div>
+<p>A room that only thief ants have. Roots hang from its ceiling, and <a href="creatures.html#root-mealybug">root mealybugs</a> are raised on them. Workers climb down, gather their sweet drops, and carry them in their swollen abdomen, as dark ants do with their aphids. The roots of a room feed the whole herd, which shares them: too many mealybugs, and each makes less.</p>
+<p>To each her own cattle: thief ants cannot milk aphids, and dark ants cannot milk mealybugs.</p>
+
+<h2 id="survival-strategy">Survival strategy</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "nest", "zoom": 2.2, "units": [{"type": "thief_worker", "moving": true, "speed": 30, "hauls": [-125, 42, 0], "dy": 0}, {"type": "egg", "held": 10}, {"type": "thief_worker", "moving": true, "speed": 30, "hauls": [-125, 42, 0.5], "dy": 8}, {"type": "egg", "held": 10}, {"type": "thief_worker", "moving": true, "speed": 30, "hauls": [-125, 42, 1], "dy": 20}, {"type": "egg", "held": 10}, {"type": "thief_worker", "moving": true, "speed": 30, "hauls": [-125, 42, 1.45], "dy": 3}, {"type": "egg", "held": 10}, {"type": "egg", "dx": 52, "dy": 2, "angle": 0.3}, {"type": "egg", "dx": 64, "dy": -3, "angle": 1.2}, {"type": "egg", "dx": 60, "dy": 9, "angle": 2.2}, {"type": "egg", "dx": 73, "dy": 6, "angle": 0.8}, {"type": "egg", "dx": 70, "dy": 17, "angle": 2.8}, {"type": "egg", "dx": 84, "dy": 0, "angle": 1.9}, {"type": "egg", "dx": 82, "dy": 13, "angle": 0.1}, {"type": "worker", "dx": 62, "dy": -23, "angle": -0.15}]}'><canvas></canvas><figcaption>Did you hear something?</figcaption></figure>
+</div>
+<p><strong>Thief ants take brood to eat it</strong>, and have no slaves: dark ants, amazons or other thief ants, it is all protein to them.</p>
+<ul>
+<li><strong>Proteins</strong> are stolen from your neighbours, and <a href="#loot">carried to your granary</a>.</li>
+<li><strong>Sugar</strong> comes from the <a href="#mealybug-room">mealybug room</a>, a herd that never sees the light.</li>
+<li><strong>Safety</strong> comes from the size of the doors. Their rooms and galleries are so small that no other ant can follow them in.</li>
+<li><strong>Discretion</strong> does the rest: dark ants and amazons do not notice a thief ant in their home. Another colony of thief ants does, and attacks on sight. You cannot fool them with that one.</li>
+<li><strong>Simulated players are warier</strong>: their ants notice one visit out of three, and give chase until you are back in your own tunnels. The colony of another player is a much quieter pantry.</li>
+</ul>
+<h3 id="loot">What is worth stealing</h3>
+<p>Everything that can be eaten: crumbs from a granary, eggs, larvae, and above all cocoons, so large that they slow their thief down. To someone of her size, <strong>a single <a href="creatures.html#springtail">springtail</a> is a feast</strong>. None ever shows up in her own nest: one more reason to visit the neighbours.</p>
+<p>It looks like little, but <strong>a thief ant lives on ten times less</strong> than a dark ant. Hence the decimals in your stocks.</p>
+<p>Right click a granary or some brood to show the way: the others will follow.</p>
+
+<h2 id="status-bar">Your icons, read differently</h2>
+<p>The same five icons as everybody, but some of them mean something else here.</p>
+<ul class="icons">
+<li><span data-icon="winged"></span><div><strong>The crown counts your queens.</strong> For the other species, it also counts the winged ants of the princely chamber. Thief ants have neither, so there is no quota to meet. Keep at least one queen though: at zero, you lose your colony.</div></li>
+<li><span data-icon="sugar"></span><div><strong>Sugar</strong>, with a decimal. Only queens store it: one more queen, one more pantry.</div></li>
+<li><span data-icon="protein"></span><div><strong>Proteins</strong>, with a decimal too. Only granaries store them, never the queens.</div></li>
+<li><span data-icon="queen"></span><div><strong>The queen button</strong> goes from one queen to the next each time you press it.</div></li>
+</ul>
+
+<h2 id="first-steps">First steps</h2>
+<p>A queen with a full belly, two workers, and a baby mealybug for all luggage. Somewhere in the garden lives a colony that has everything you lack. Move into its walls, make yourself at home, and above all, not a sound.</p>
+
+</main>
+<script src="wiki.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

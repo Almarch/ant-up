@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthill · Ant up!</title>
+<link rel="stylesheet" href="fungus.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<nav id="menu"></nav>
+<main>
+<h1>Anthill</h1>
+<p class="lead">Rooms and galleries, on three floors right below the garden.</p>
+
+<h2 id="rooms">Rooms</h2>
+<div class="gallery three">
+  <figure data-room="royal_chamber"><canvas></canvas><figcaption><strong>Royal chamber.</strong> Required for the queen to lay majors.</figcaption></figure>
+  <figure data-room="nursery"><canvas></canvas><figcaption><strong>Nursery.</strong> Speeds up the growth of eggs and larvae, best on the deepest floor.</figcaption></figure>
+  <figure data-room="hatchery"><canvas></canvas><figcaption><strong>Hatchery.</strong> Optimises the care of cocoons, best near the surface.</figcaption></figure>
+  <figure data-room="princely_chamber"><canvas></canvas><figcaption><strong>Princely chamber.</strong> Home of the <a href="dark-ant.html#winged-ants">winged ants</a>. A large colony cannot do without it.</figcaption></figure>
+  <figure data-room="granary"><canvas></canvas><figcaption><strong>Granary.</strong> Stores the proteins. The bigger it is, the more it holds.</figcaption></figure>
+  <figure data-room="honeypot_hall"><canvas></canvas><figcaption><strong>Honeypot hall.</strong> Required to turn workers into honeypots, which store the sugar.</figcaption></figure>
+  <figure data-room="fungus_garden"><canvas></canvas><figcaption><strong>Fungus garden.</strong> Turns leaves into proteins, fastest on the deepest floor.</figcaption></figure>
+  <figure data-room="mill"><canvas></canvas><figcaption><strong>Mill.</strong> Required for majors to grind seeds into proteins.</figcaption></figure>
+  <figure data-room="stairs_down" data-leads="stairs_up"><canvas></canvas><figcaption><strong>Stairs.</strong> Link the floors to each other, and the first one to the garden.</figcaption></figure>
+</div>
+<p><strong>Every room comes in three sizes</strong>: small, medium and big. The bigger the room, the longer to dig, but the more eggs, larvae and cocoons it looks after, and the more honeypots in their hall. No room is ever full of brood, but too many young in a nursery or a hatchery share its care, and grow more slowly.</p>
+<p>Rooms and galleries form one continuous hollow, without any partition. <strong>Without any of your ants in it, a room turns grey</strong>: you remember the place, not what goes on there.</p>
+
+<h2 id="floors">Floors</h2>
+
+<p>The hatchery is at its best near the surface, the nursery and the fungus in the depths. Other rooms do not care.</p>
+
+<h2 id="building">Building</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "site", "zoom": 1.35, "units": [{"type": "worker", "moving": true, "speed": 60, "hauls": [-205, 25]}, {"type": "soil", "held": true}, {"type": "worker", "dx": 52, "dy": -21, "angle": 0.25, "digging": true, "grinding": true}, {"type": "worker", "dx": 54, "dy": 22, "angle": -0.2, "digging": true, "grinding": true}]}'><canvas></canvas><figcaption>Three workers dig a gallery, one clod after another</figcaption></figure>
+</div>
+<p>Draw the home of your dreams, and let the ants do the rest.</p>
+<ul class="icons">
+<li><span data-icon="build"></span><div><strong>A room.</strong> Choose one and its size, and place it. Over a room that is already there, it changes its use, not its size.</div></li>
+<li><span data-icon="tunnel"></span><div><strong>A gallery.</strong> Draw the way from one room to another. Nowhere to go yet? Double click, and it ends there, ready to go on later.</div></li>
+<li><span data-icon="stairs"></span><div><strong>Stairs.</strong> Up or down, to another floor. They open anywhere along a gallery.</div></li>
+<li><span data-icon="fill"></span><div><strong>Changed your mind?</strong> Click what has to go, and the ants fill it in.</div></li>
+</ul>
+<p><strong>The small cross below a site</strong> gives it up. A gallery stops right there, as it is, whether it was being dug or filled in. A room that was still to dig is lost.</p>
+
+<h2 id="digging">Digging</h2>
+<p><strong>Send an ant to a heap of loose earth, and others will follow her example.</strong> They carry the earth outside, one clod at a time: the closer the exit and the more ants, the faster.</p>
+
+<h2 id="ruins">Ruins</h2>
+<p><strong>A room that no ant visits falls into ruin.</strong> After a day, it is bare, and has to be fitted out again. After two, it falls in with all that it holds. Then it is gone, and its galleries after it.</p>
+<p>When a whole colony dies, only its first room is left. Somebody always moves in.</p>
+
+</main>
+<script src="wiki.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

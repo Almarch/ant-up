@@ -1,0 +1,67 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ant up!</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+  <link rel="stylesheet" href="{% static 'game/css/welcome.css' %}">
+</head>
+<body>
+  <nav>
+    <a href="https://github.com/almarch/ant-up" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <a href="{% url 'doc' %}" target="ants-wiki" title="Open the wiki" aria-label="Wiki"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7.4 3.2C5.7 1.9 3 1.6 0 2v11c3-.4 5.7-.1 7.4 1.2ZM8.6 3.2C10.3 1.9 13 1.6 16 2v11c-3-.4-5.7-.1-7.4 1.2Z"/></svg></a>
+  </nav>
+  <main id="choice">
+    <h1 id="name">Ant up!</h1>
+    <form id="login">
+      <input name="token" placeholder="Your token" aria-label="Your token" autocomplete="off" spellcheck="false" required>
+      <button>Come back</button>
+    </form>
+    <p id="news" role="status">{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. Either no royal was left, or nobody came to see it for {{ days }} days.{% endif %}</p>
+    <div id="species">
+      <button value="dark" aria-label="Dark ant"><canvas></canvas></button>
+      <button value="amazon" aria-label="Amazon ant"><canvas></canvas></button>
+      <button value="thief" aria-label="Thief ant"><canvas></canvas></button>
+    </div>
+    <div id="about">
+      <section data-species="dark">
+        <h1>Build an empire</h1>
+        <p><b>Dark ant.</b> Discover the game with the undisputed master of the economy. Hard work, patience and ingenuity: all that makes an ant an ant.</p>
+        <ul>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M0 2h7l-2 9 3 9-2 9 2 9-2 8H0ZM48 2h-7l2 9-3 9 2 9-2 9 2 8h6Z" fill="#4d3826"/><path d="M12 29c-1 8 2 14 9 17l2-2-2-2 2-2-2-2 2-2V30ZM36 29c1 8-2 14-9 17l-2-2 2-2-2-2 2-2-2-2V30Z" fill="#5a3620" stroke="#d9b48a" stroke-width="1.3" stroke-linejoin="round"/><g transform="matrix(1 0 0 .88 0 0)"><path d="M24 7c3-4 9-5 13-1 4 5 4 15 2 22-2 8-8 12-15 12S11 36 9 28C7 21 7 11 11 6c4-4 10-3 13 1Z" fill="#7b5638" stroke="#d9b48a" stroke-width="1.5"/><path d="M18 39c0-5 2-8 6-8s6 3 6 8M24 11v12" fill="none" stroke="#d9b48a" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="11.8" cy="23" rx="2.3" ry="3.6" fill="#120a07"/><ellipse cx="36.2" cy="23" rx="2.3" ry="3.6" fill="#120a07"/></g><path d="M20 29.5 10.5 26C9 32 9.5 38 13 45M28 29.5 37.5 26C39 32 38.5 38 35 45" fill="none" stroke="#e9cba4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Castes for every job</b>A major’s big head plugs a gallery, or grinds seeds.</li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#b98a63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 30l-5 4-1 8M21 32l-2 5 1 5M29 32l5 4 1 6M36 15l5-6M42 25l4 1M9 21C9 12 14 7 23 6"/></g><path d="M4 26c0-4 3-6 7-6 4-5 11-9 19-9 9 0 15 6 15 13s-7 11-16 11c-7 0-13-1-17-4-5 0-8-1-8-5Z" fill="#b98a63"/><circle cx="9" cy="25" r="1.6" fill="#120a07"/></svg><b>Born farmers</b>Herds of aphids and fungus gardens feed the whole city.</li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#d9b48a" stroke-width="2.5"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="11"/></g><circle cx="24" cy="24" r="4" fill="#b98a63"/></svg><b>Artillery</b>Jets of formic acid strike from a distance.</li>
+        </ul>
+      </section>
+      <section data-species="amazon">
+        <h1>Swords as only tools</h1>
+        <p><b>Amazon ant.</b> Nobody of her blood knows how to work: she needs the brood of others, and a colony to take it from, before hunger wins. The hardest start of all.</p>
+        <ul>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#b3481f" stroke="#f2b48a" stroke-width="1.4" stroke-linejoin="round"><path d="M10 42C4 24 14 9 36 4 23 13 17 24 18 39Z"/><path d="M38 42C44 24 34 9 12 4 25 13 31 24 30 39Z"/></g><path d="M8 41h12M28 41h12" stroke="#f2b48a" stroke-width="4" stroke-linecap="round"/></svg><b>Born to fight</b>Ant against ant, nobody is a match for her.</li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 24l-9-4-4-8M22 26H12l-7 4M22 28l-8 7-2 9M26 24l9-4 4-8M26 26h10l7 4M26 28l8 7 2 9M21 9l-5-3V2M27 9l5-3V2" fill="none" stroke="#b98a63" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><g fill="#b98a63"><ellipse cx="24" cy="11" rx="6" ry="5.5"/><ellipse cx="24" cy="25" rx="4" ry="6.5"/><ellipse cx="24" cy="38" rx="7" ry="8.5"/></g><path d="M19.5 18h9" stroke="#e0562a" stroke-width="4" stroke-linecap="round"/></svg><b>Economy of slaves</b>Whatever her slaves can do, her colony can do.</li>
+        </ul>
+      </section>
+      <section data-species="thief">
+        <h1>Survival of the sneakiest</h1>
+        <p><b>Thief ant.</b> She settles inside the walls of larger ants, unseen, and lives on what they store and raise. A start in the shadows, close to somebody richer.</p>
+        <ul>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24c9-14 31-14 40 0-9 14-31 14-40 0Z" fill="#2a2118" stroke="#e6ac3c" stroke-width="2.2"/><circle cx="24" cy="24" r="7" fill="#e6ac3c"/><circle cx="24" cy="24" r="3" fill="#120a07"/><path d="M8 42 40 6" stroke="#000" stroke-width="8"/><path d="M8 42 40 6" stroke="#ffe9a6" stroke-width="3" stroke-linecap="round"/></svg><b>Shadow among shadows</b>Most ants never<br>notice the intruder.</li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5v4M24 23v20" stroke="#d9b48a"/><path d="M5 16h37M35 9l7 7-7 7" stroke="#e6ac3c"/><path d="M43 34H31M37 28l-6 6 6 6" stroke="#8a6442"/></g></svg><b>Parallel world</b>She can get to the others. They cannot get to her.</li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#9a6b12" stroke-width="1.4" stroke-linejoin="round"><path d="M20 24 18 9l7 5 6-10 6 10 7-5-2 15Z" fill="#8a6420"/><path d="M6 42 3 23l9 7 7-13 7 13 9-7-3 19Z" fill="#f2c53d"/></g><path d="M7 38h25" stroke="#9a6b12" stroke-width="1.6"/></svg><b>Polyarchy</b>Lose a queen, another takes her place.</li>
+        </ul>
+      </section>
+      <p id="refusal"></p>
+    </div>
+  </main>
+  <main id="gift" hidden>
+    <h1>This token is your colony</h1>
+    <p><output></output><button type="button">Copy</button></p>
+    <p>It is the only way to come back from another browser. Keep it safe and keep it to yourself: whoever holds it leads your ants. <strong>It will never be shown again.</strong></p>
+    <p class="warning"><strong>Come back at least every {{ days }} days.</strong> After {{ days }} days away, you lose your colony for good, and this token dies with it. So it does if you lose your last royal.</p>
+    <a href="{% url 'exterior' %}">I have kept it, let me in</a>
+  </main>
+  {{ refusals|json_script:"refusals" }}
+  <script type="module" src="{% static 'game/js/welcome.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collective intelligence · Ant up!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<nav id="menu"></nav>
+<main>
+<h1>Collective intelligence</h1>
+<p class="lead">You show, the colony follows, never quite as planned.</p>
+
+<h2 id="the-three-golden-rules">The three golden rules</h2>
+<p>Every behaviour of the game follows from them.</p>
+<ol class="rules">
+<li><strong>Exploration.</strong> Only the player explores. The collective intelligence never explores by itself.</li>
+<li><strong>Example.</strong> The collective intelligence follows the player by example. Once an exploration is started, other ants may follow the example.</li>
+<li><strong>Chance.</strong> Ants are never fully predictable. They sometimes stop working, or go about something else.</li>
+</ol>
+<p>Together they give the game a <strong>Brownian motion</strong> of its own, unique as gameplay.</p>
+
+<div class="gallery large">
+  <figure data-scene='{"ground": "nest", "zoom": 2.2, "units": [{"type": "worker", "side": -1, "speed": 85}, {"type": "worker", "side": 1, "speed": 85, "phase": 31}]}'><canvas></canvas><figcaption>Two workers of the same colony recognise each other, and perform a social trophallaxis</figcaption></figure>
+</div>
+
+<h2 id="quests">Quests</h2>
+<p>What an ant was ordered to do becomes its quest (rule 2). <strong>While selected, it only obeys.</strong> Once deselected, it finishes its order, then works alone.</p>
+<p>Collect a drop, and the ant keeps harvesting that plant. Pick up a seed or a clod of earth, cut a leaf, grind, carve or dig, and it goes on with the same work, at the same place.</p>
+
+<ul>
+<li>The site is the limit: an ant never looks for another plant, branch or place by itself (rule 1). When nothing is left there, it becomes idle.</li>
+<li>A new example replaces the quest. A plain order does not: the ant obeys, then resumes its quest.</li>
+</ul>
+<h3 id="giving-up">Giving up</h3>
+<p>Rule 3. After each delivery, an ant <strong>may stop</strong>. It then goes for a neutral task, or strolls for a while.</p>
+
+<h3 id="neutral-tasks">Neutral tasks</h3>
+<p>They bring nothing, but keep the colony busy, and those who do them recruit like the others.</p>
+<p>Ants feed each other, store ant bread and fungus, tend the fungus, take husks out, or move a bit of soil.</p>
+
+<h3 id="recruiting">Recruiting</h3>
+<p>Rule 2. When an idle ant meets one on a quest or a neutral task, it <strong>may join it</strong> after the trophallaxis: same place, same work. Only workers and majors can be recruited, and only majors to grind.</p>
+
+</main>
+<script src="wiki.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

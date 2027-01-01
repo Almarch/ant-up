@@ -1,0 +1,197 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ instance.name }} · Ant up!</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+  <link rel="stylesheet" href="{% static 'game/css/world.css' %}">
+  <link rel="stylesheet" href="{% static 'game/css/fungus.css' %}">
+</head>
+<body data-kind="{{ instance.kind }}">
+  <canvas id="ground"></canvas>
+  <div id="props"></div>
+  <canvas id="stage" role="img" aria-label="{{ instance.name }}"></canvas>
+
+  <header id="status">
+    <strong>{{ instance.name }}</strong>
+    <span class="stock" id="sugar" title="Sugar">
+      <svg viewBox="0 0 32 32" role="img" aria-label="Sugar">
+        <path d="M16 2C19 9 26 14 26 20.5a10 9.5 0 0 1-20 0C6 14 13 9 16 2Z" fill="#f2b42c" stroke="#b97a10" stroke-width="1.5"/>
+        <path d="M10.5 20.5c0-3 1.5-5 3-7" fill="none" stroke="#fff3c4" stroke-width="2.5" stroke-linecap="round"/>
+      </svg><b></b>
+    </span>
+    <span class="stock" id="protein" title="Protein">
+      <svg viewBox="0 0 32 32" role="img" aria-label="Protein">
+        <g transform="rotate(-24 16 16)" stroke-width="1.5">
+          <ellipse cx="10" cy="16" rx="7.5" ry="9.5" fill="#838d9a" stroke="#4d5560"/>
+          <ellipse cx="17" cy="16" rx="6.5" ry="12" fill="#99a2ae" stroke="#4d5560"/>
+          <ellipse cx="23" cy="16" rx="6" ry="9.5" fill="#b4bcc6" stroke="#4d5560"/>
+          <path d="M5.5 12.5c.4-1 1-1.7 1.9-2.2M14.5 9.5c.6-1.3 1.3-2 2.3-2.6M21.5 11.5c.5-1 1-1.5 1.8-1.9" fill="none" stroke="#eef2f6" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg><b></b>
+    </span>
+    <span class="stock" id="ants" title="Ants">
+      <svg viewBox="0 0 32 32" role="img" aria-label="Ants">
+        <g fill="none" stroke="#3f2d20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 11 6.5 7.5 8 1.5M20 11l5.5-3.5L24 1.5"/>
+          <path d="M11 24c-1.5 3 .5 6 4 6M21 24c1.5 3-.5 6-4 6" stroke-width="2.6"/>
+        </g>
+        <path d="M16 8.5c6 0 9.5 3.5 9.5 8.5S21 26.5 16 26.5 6.5 22 6.5 17 10 8.5 16 8.5Z" fill="#6b4a33" stroke="#3f2d20" stroke-width="1.5"/>
+        <ellipse cx="9.8" cy="17" rx="1.9" ry="2.7" fill="#160d07"/><ellipse cx="22.2" cy="17" rx="1.9" ry="2.7" fill="#160d07"/>
+      </svg><b></b>
+    </span>
+    <span class="stock" id="brood" title="Brood">
+      <svg viewBox="0 0 32 32" role="img" aria-label="Brood">
+        <ellipse cx="10" cy="11" rx="5.5" ry="8" transform="rotate(-18 10 11)" fill="#fffdf8" stroke="#a3917c" stroke-width="1.5"/>
+        <path d="M14 26c7 1.5 11.5-2 11.5-9.5" fill="none" stroke="#a3917c" stroke-width="9.5" stroke-linecap="round"/>
+        <path d="M14 26c7 1.5 11.5-2 11.5-9.5" fill="none" stroke="#f3e6cc" stroke-width="6.8" stroke-linecap="round"/>
+        <path d="m16.5 22.8.5 6.4M21 21.5l3 5M22.5 18.5l6 1.2" stroke="#c4ad8a" stroke-width="1.1" stroke-linecap="round"/>
+      </svg><b></b>
+    </span>
+    <span class="stock" id="winged" title="Royals: queen, and winged ants in the princely chamber">
+      <svg viewBox="0 0 32 32" role="img" aria-label="Royals">
+        <path d="M5 25 2.5 9.5l7.5 6L16 5l6 10.5 7.5-6L27 25Z" fill="#f2c53d" stroke="#9a6b12" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M5 25h22v3.5H5Z" fill="#d9a326" stroke="#9a6b12" stroke-width="1.4" stroke-linejoin="round"/>
+        <g fill="#fff3c4" stroke="#9a6b12" stroke-width="1"><circle cx="2.8" cy="8.8" r="1.8"/><circle cx="16" cy="4.2" r="2"/><circle cx="29.2" cy="8.8" r="1.8"/></g>
+        <path d="M16 15.5 19 19l-3 3.8L13 19Z" fill="#d3183a" stroke="#7c0c20" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="m15.9 16.9-1.4 1.8" stroke="#ff9db0" stroke-width="1.1" stroke-linecap="round"/>
+      </svg><b></b>
+    </span>
+  </header>
+  <button id="idle" title="Select an ant at rest, wherever it is" aria-label="Idle ant">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="#3f2d20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 44 18 50 14 59M28 45l-2 7 1 7M33 43l5 6 1 10"/>
+        <path d="M34 22 29 15 21 13M39 19 38 11 32 5" stroke-width="2"/>
+      </g>
+      <g fill="#6b4a33" stroke="#3f2d20" stroke-width="1.8">
+        <ellipse cx="13" cy="43" rx="10.5" ry="8" transform="rotate(-14 13 43)"/>
+        <ellipse cx="28" cy="40" rx="7.5" ry="5.5" transform="rotate(-28 28 40)"/>
+        <ellipse cx="39" cy="28" rx="9" ry="10.5" transform="rotate(38 39 28)"/>
+      </g>
+      <ellipse cx="41" cy="24" rx="3.6" ry="4.4" transform="rotate(38 41 24)" fill="#fff"/>
+      <circle cx="42.6" cy="22" r="2.1" fill="#160d07"/>
+      <path d="M47.5 10.5c0-9 13-8.5 12 .5-.6 5-6 5-6 10.5" fill="none" stroke="#d3261b" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="53.5" cy="29" r="2.8" fill="#d3261b"/>
+    </svg>
+  </button>
+  <button id="queen" title="Select the queen, wherever she is" aria-label="Queen">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="#2a1b12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M30 31 24 41 21 56M33 32l-2 11 0 13M37 31l3 11-1 14"/>
+        <path d="M50 27l7-1 4 6M49 25l6-5 6 2" stroke-width="1.7"/>
+      </g>
+      <g fill="#4a3022" stroke="#2a1b12" stroke-width="1.6">
+        <ellipse cx="15.5" cy="31" rx="14.5" ry="11.5" transform="rotate(-14 15.5 31)"/>
+        <ellipse cx="28.5" cy="28" rx="2.5" ry="4"/>
+        <ellipse cx="36" cy="25" rx="8" ry="7" transform="rotate(12 36 25)"/>
+        <ellipse cx="47" cy="31" rx="5.5" ry="7.5" transform="rotate(-28 47 31)"/>
+      </g>
+      <path d="M8 24q-3 8 1 17M15 20.5q-3 10 2 21M22 20q-2 9 2.5 17" fill="none" stroke="#a9794f" stroke-width="1.7"/>
+      <path d="M48.5 37l.5 4M51.5 36l2 3.5" stroke="#2a1b12" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="48.5" cy="30.5" r="2.5" fill="#fff"/>
+      <circle cx="49.2" cy="31.6" r="1.5" fill="#160d07"/>
+      <ellipse cx="50.5" cy="50" rx="5.5" ry="7" transform="rotate(14 50.5 50)" fill="#e3dcea" stroke="#76688a" stroke-width="1.8"/>
+      <path d="M49.5 46.5q-1.5 2-1.5 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <a id="wiki" href="{% url 'doc' %}" target="ants-wiki" title="Open the wiki" aria-label="Wiki">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M4 16c10-4 20-3 28 3 8-6 18-7 28-3v35c-10-4-20-3-28 3-8-6-18-7-28-3Z" fill="#8a4a24" stroke="#3f2d20" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 13c9-3 17-2 24 4v32c-7-5-15-6-24-3ZM56 13c-9-3-17-2-24 4v32c7-5 15-6 24-3Z" fill="#fffaea" stroke="#3f2d20" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M37.5 24c4-2.5 9-3.3 14-2.5M37.5 31c4-2.5 9-3.3 14-2.5M37.5 38c4-2.5 9-3.3 14-2.5" fill="none" stroke="#b9a583" stroke-width="2" stroke-linecap="round"/>
+      <g transform="translate(20 29.5) scale(.72) translate(-20 -30)"><g fill="none" stroke="#3f2d20" stroke-width="1.5" stroke-linecap="round"><path d="m17 27-4-3M17 31h-5M17 35l-4 3M23 27l4-3M23 31h5M23 35l4 3M18.5 18.5 16 15.5M21.5 18.5l2.5-3"/></g>
+      <g fill="#6b4a33" stroke="#3f2d20" stroke-width="1.2"><ellipse cx="20" cy="38.5" rx="4.2" ry="5.2"/><ellipse cx="20" cy="30" rx="2.8" ry="3.6"/><ellipse cx="20" cy="22" rx="3.4" ry="3.6"/></g></g>
+    </svg>
+  </a>
+  <button id="deselect" title="Let the ant go" aria-label="Deselect" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M17 17 47 47M47 17 17 47" fill="none" stroke="#3f2d20" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <div id="corner">
+  {% if debug %}<div id="dev">
+    <strong>Dev</strong>
+    <button id="fog" title="See the whole garden, and every room underground">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>No fog
+    </button>
+    <button value="1" title="The game runs by itself through a minute">+1 min</button>
+    <button value="60" title="The game runs by itself through an hour">+1 hour</button>
+    <button value="1440" title="The game runs by itself through a day">+1 day</button>
+  </div>{% endif %}
+  <nav>
+    <a href="{% url 'exterior' %}" title="Garden" aria-label="Garden"{% if instance.kind == 'exterior' %} class="here"{% endif %}>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M0 0h64v64H0Z" fill="#bfe3ee"/>
+        <circle cx="13" cy="15" r="6.5" fill="#ffe28a"/>
+        <path d="M0 40q16-11 33-5t31-4v33H0Z" fill="#9cc46a"/>
+        <path d="M0 50q20-8 38-3t26-3v20H0Z" fill="#6f9f47"/>
+        <path d="M9 56l-3-10M10 56l2-12M13 56l5-8M49 57l-2-11M51 57l2-13M54 57l5-9" fill="none" stroke="#47742c" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M33 58q-3-14 1-28M32 49q-8 0-10-7 9-1 10 7M33 45q7-1 8-7-8 0-8 7" fill="#5d9140" stroke="#47742c" stroke-width="2" stroke-linejoin="round"/>
+        <g fill="#fff" stroke="#b9a9b4" stroke-width="1"><ellipse cx="34" cy="14.5" rx="4" ry="6.5"/><ellipse cx="34" cy="14.5" rx="4" ry="6.5" transform="rotate(60 34 23)"/><ellipse cx="34" cy="14.5" rx="4" ry="6.5" transform="rotate(120 34 23)"/><ellipse cx="34" cy="14.5" rx="4" ry="6.5" transform="rotate(180 34 23)"/><ellipse cx="34" cy="14.5" rx="4" ry="6.5" transform="rotate(240 34 23)"/><ellipse cx="34" cy="14.5" rx="4" ry="6.5" transform="rotate(300 34 23)"/></g>
+        <circle cx="34" cy="23" r="5" fill="#f4bd34" stroke="#b97a10" stroke-width="1.2"/>
+      </svg>
+    </a>
+    {% for depth in depths %}<a href="{% url 'floor' depth %}" title="Floor −{{ depth }}" class="soil{% if instance.level|add:depth == 0 %} here{% endif %}">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M0 13q15-6 31-1t33-2M0 53q18-6 34-1t30-3" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="3.5"/>
+        <g fill="#fff" fill-opacity=".16"><ellipse cx="13" cy="25" rx="5" ry="3.6"/><ellipse cx="49" cy="18" rx="3.4" ry="2.6"/><ellipse cx="53" cy="42" rx="4.6" ry="3.4"/><ellipse cx="18" cy="47" rx="3" ry="2.3"/><ellipse cx="33" cy="58" rx="4" ry="2.6"/></g>
+        <g fill="#000" fill-opacity=".24"><circle cx="26" cy="17" r="1.8"/><circle cx="9" cy="38" r="2.2"/><circle cx="41" cy="50" r="2"/><circle cx="56" cy="28" r="1.8"/><circle cx="36" cy="8" r="1.6"/></g>
+      </svg>−{{ depth }}</a>
+    {% endfor %}
+  </nav>
+  </div>
+  <div id="workshop" hidden>
+    <details name="workshop">
+      <summary id="build" title="Build a room, or change the use of one" aria-label="Build a room">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M12 56c2-14 10-20 20-20s18 6 20 20Z" fill="#8d6745" stroke="#3f2d20" stroke-width="2"/>
+          <path d="M27 56c0-7 2-10 5-10s5 3 5 10Z" fill="#2c1d13"/>
+          <path d="M46 7 26 31" stroke="#a5713f" stroke-width="5" stroke-linecap="round"/>
+          <path d="M29 24 34 28C32 37 24 41 17 41 17 34 21 26 29 24Z" fill="#c9ced2" stroke="#5f645f" stroke-width="2"/>
+        </svg>
+      </summary>
+      <div></div>
+    </details>
+    <button value="tunnel" title="Dig a gallery: click from a place to another, with as many bends as needed" aria-label="Dig a gallery">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke-linecap="round"><path d="M12 52c20 4 26-8 16-18S24 14 52 12" stroke="#3f2d20" stroke-width="17"/><path d="M12 52c20 4 26-8 16-18S24 14 52 12" stroke="#a5713f" stroke-width="12.5"/>
+        <path d="M12 52c20 4 26-8 16-18S24 14 52 12" stroke="#f3dcae" stroke-width="2.4" stroke-dasharray="1 6"/></g>
+      </svg>
+    </button>
+    <details name="workshop">
+      <summary id="stairs" title="Build stairs: in a gallery, or in the earth" aria-label="Build stairs">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="25" fill="#2c1d13" stroke="#3f2d20" stroke-width="2"/>
+          <path d="M11 45V21h11v8h10v8h10v8h9A25 25 0 0 1 11 45Z" fill="#a5713f"/>
+          <path d="M11 21h11v8h10v8h10v8h10" fill="none" stroke="#f3dcae" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M45 13v14M39.5 21.5l5.5 6 5.5-6" fill="none" stroke="#fff0c8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div></div>
+    </details>
+    <button value="fill" title="Fill in a room or a gallery, or give up a sketch" aria-label="Fill in">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M6 54C10 40 20 24 32 24s22 16 26 30Z" fill="#6f4c31" stroke="#3f2d20" stroke-width="2"/>
+        <g stroke="#3f2d20" stroke-width="1.6"><circle cx="24" cy="44" r="6.5" fill="#a97b54"/><circle cx="38" cy="46" r="7.5" fill="#8a6142"/><circle cx="33" cy="33" r="5.5" fill="#b98d63"/><circle cx="50" cy="49" r="4.5" fill="#a97b54"/><circle cx="14" cy="50" r="4" fill="#b98d63"/></g>
+        <path d="M32 3v11M26.5 9.5l5.5 6 5.5-6" fill="none" stroke="#3f2d20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+  {% if debug %}<dialog id="skipping">
+    <strong></strong>
+    <progress></progress>
+    <form method="dialog"><button>Stop here</button></form>
+  </dialog>{% endif %}
+  <form id="laying" hidden>
+    <strong>Laying</strong>
+    <label>Eggs <output></output><input type="range" name="minutes" max="100" step="any"></label>
+    <label>Majors <output></output><input type="range" name="majors" max="100"></label>
+    <small></small>
+  </form>
+
+  {{ layout|json_script:"layout" }}
+  <script type="module" src="{% static 'game/js/main.js' %}"></script>
+</body>
+</html>

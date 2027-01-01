@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economy · Ant up!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+<link rel="stylesheet" href="wiki.css">
+<link rel="stylesheet" href="fungus.css">
+</head>
+<body>
+<nav id="menu"></nav>
+<main>
+<h1>Economy</h1>
+<p class="lead">Two stocks, sugar and proteins. Sugar feeds the adults, proteins feed the brood.</p>
+
+<p>Five icons, always on screen, sum up the whole colony.</p>
+<ul class="icons">
+<li><span data-icon="sugar"></span><div><strong>Sugar.</strong> Made from honeydew, eaten by the adults. The queen stores some, and each honeypot hanging in the honeypot hall adds room.</div></li>
+<li><span data-icon="protein"></span><div><strong>Proteins.</strong> From seeds, fungus and hunting, eaten by the brood. The queen stores some, and granaries add room.</div></li>
+<li><span data-icon="ants"></span><div><strong>Adult ants.</strong> The more there are, the more sugar they eat.</div></li>
+<li><span data-icon="brood"></span><div><strong>Brood.</strong> Eggs, larvae and cocoons. The more there are, the more proteins they eat.</div></li>
+<li><span data-icon="winged"></span><div><strong>Royals.</strong> The queen, and the <a href="dark-ant.html#winged-ants">winged ants</a> that live in the princely chamber. In red, the colony lacks some. <strong>At zero, you lose your colony.</strong> For thief ants, the crown <a href="thief-ant.html#status-bar">counts the queens</a>.</div></li>
+</ul>
+
+<p>What does not fit in the stores is lost. The other stocks turn red at zero.</p>
+
+<h2 id="honeydew">Honeydew</h2>
+<div class="gallery large tall">
+  <figure data-scene='{"ground": "stem", "zoom": 1.6, "units": [{"type": "worker", "moving": true, "speed": 45, "flank": -1, "angle": 1.571, "files": 8, "honeydew": 10}, {"type": "worker", "moving": true, "speed": 45, "flank": -1, "angle": 1.571, "files": 104, "honeydew": 10}, {"type": "worker", "moving": true, "speed": 45, "flank": -1, "angle": 1.571, "files": 196, "honeydew": 10}, {"type": "worker", "moving": true, "speed": 45, "flank": -1, "angle": 1.571, "files": 296, "honeydew": 10}, {"type": "worker", "moving": true, "speed": 60, "flank": 1, "angle": -1.571, "files": 40}, {"type": "worker", "moving": true, "speed": 60, "flank": 1, "angle": -1.571, "files": 132}, {"type": "worker", "moving": true, "speed": 60, "flank": 1, "angle": -1.571, "files": 232}, {"type": "worker", "moving": true, "speed": 60, "flank": 1, "angle": -1.571, "files": 322}]}'><canvas></canvas><figcaption>Up they go, in search of precious nectar</figcaption></figure>
+</div>
+<ul>
+<li>Aphids only make honeydew <strong>on a side branch of a bush</strong>, or <strong>along the stem of a rosette</strong>. Elsewhere, and while carried, their drop stops growing, but is not lost.</li>
+<li><strong>Photosynthesis</strong> comes from the leaves. In a bush, each branch counts for itself: the aphids of a branch share its photosynthesis. In a rosette, all the aphids of the stem share that of the whole plant.</li>
+<li><strong>The more leaves, the more honeydew. The more aphids, the smaller the share of each.</strong></li>
+<li>An aphid holds one drop at most. Once it is complete, the share of that aphid is <strong>lost</strong> until the drop is collected. Hence the game: spread the aphids, and collect often.</li>
+<li>The abdomen of a collector swells and turns amber as it fills up.</li>
+<li>An ant that carries something cannot collect.</li>
+<li>Without a hanging honeypot, honeydew is given to the queen.</li>
+</ul>
+
+<h2 id="eating">Eating</h2>
+<ul>
+<li>Each ant, queen included, eats sugar now and then.</li>
+<li><strong>No sugar left</strong>: each sugar that is missing kills one ant at random. Winged ants only starve once nobody else is left, and the queen last of all.</li>
+<li><strong>No protein left</strong>: each meal that is missing kills one larva or cocoon at random. No egg is laid.</li>
+</ul>
+
+<h2 id="mill">Mill</h2>
+<ul>
+<li><strong>Right click a seed lying in the mill with a major selected</strong>: it goes and grinds that seed, which shrinks into a paste.</li>
+<li>Once a seed is chewed, a major sets the paste into the heap of ant bread.</li>
+<li>The seeds that take the longest feed the most.</li>
+</ul>
+<div class="gallery three">
+  <figure data-item="dandelion"><canvas></canvas><figcaption><strong>Dandelion</strong></figcaption></figure>
+  <figure data-item="grass"><canvas></canvas><figcaption><strong>Grass</strong></figcaption></figure>
+  <figure data-item="clover"><canvas></canvas><figcaption><strong>Clover</strong></figcaption></figure>
+  <figure data-item="birch"><canvas></canvas><figcaption><strong>Birch</strong></figcaption></figure>
+  <figure data-item="daisy"><canvas></canvas><figcaption><strong>Daisy</strong></figcaption></figure>
+  <figure data-item="spruce"><canvas></canvas><figcaption><strong>Spruce</strong></figcaption></figure>
+</div>
+
+<h2 id="fungus">Fungus</h2>
+<div class="gallery large">
+  <figure data-scene='{"ground": "bush", "zoom": 1.5, "units": [{"type": "worker", "moving": true, "speed": 85, "walks": 4}, {"type": "leaf_piece", "held": true}, {"type": "worker", "moving": true, "speed": 85, "walks": 92}, {"type": "leaf_piece", "held": true}, {"type": "worker", "moving": true, "speed": 85, "walks": 190}, {"type": "leaf_piece", "held": true}, {"type": "worker", "moving": true, "speed": 85, "walks": 280}, {"type": "leaf_piece", "held": true}, {"type": "worker", "moving": true, "speed": 85, "walks": 368}, {"type": "leaf_piece", "held": true}, {"type": "worker", "moving": true, "speed": 100, "walks": 30, "under": true}, {"type": "worker", "moving": true, "speed": 100, "walks": 128, "under": true}, {"type": "worker", "moving": true, "speed": 100, "walks": 212, "under": true}, {"type": "worker", "moving": true, "speed": 100, "walks": 310, "under": true}, {"type": "worker", "moving": true, "speed": 100, "walks": 400, "under": true}]}'><canvas></canvas><figcaption>The fungus is always hungry</figcaption></figure>
+</div>
+<ul>
+<li>An ant chews a piece of leaf into a paste, and sets it into the fungus.</li>
+<li>Each piece then yields proteins little by little, faster <a href="anthill.html#floors">on the deep floors</a>.</li>
+</ul>
+<p class="warning"><strong>Warning:</strong> a plant stripped of its leaves makes less <a href="#honeydew">honeydew</a>, and <a href="plants.html#leaves">leaves grow back slowly, if at all</a>.</p>
+
+<h2 id="hunting">Hunting</h2>
+<p>Dead insects are carved, and their proteins carried one by one to the granary. So are dead ants: nothing is wasted. See <a href="combat.html#dead-insects">Combat</a>.</p>
+</main>
+<script src="wiki.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>
