@@ -2805,7 +2805,7 @@ class WorldTests(TestCase):
         layout = self.client.get('/interior/').context['layout']
         self.assertEqual({room['type'] for room in layout['rooms']},
                          {'royal_chamber', 'nursery', 'hatchery', 'granary', 'mealybug_room', 'stairs_up', 'stairs_down'})
-        x, y = queen.x + 500, queen.y
+        x, y = queen.x + math.copysign(500, garden.width / 2 - queen.x), queen.y   # never over the edge
         world.sketch(player, 0, garden, 'stairs_down', x=x, y=y)
         world.sketch(player, 0, floor, 'granary', x=x, y=y + 120)
         world.sketch(player, 0, floor, 'tunnel', path=[(x, y), (x, y + 120)])
