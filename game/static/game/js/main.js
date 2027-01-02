@@ -161,10 +161,10 @@ async function post(unit, what, body) {
   return true;
 }
 
-/** Shows another instance in this tab, along with an ant that just went there. */
-function enter(instance, antId) {
+/** Shows another instance in this tab, along with an ant that just went there, as close as before if `zoom` tells. */
+function enter(instance, antId, zoom = '') {
   const page = { plant: `/plant/${instance.id}/`, interior: `/interior/${-instance.level}/`, exterior: '/exterior/' }[instance.kind];
-  location.assign(antId ? `${page}#ant=${antId}` : page);
+  location.assign(antId ? `${page}#ant=${antId},${zoom}` : page);
 }
 
 /** Seconds left to give a first order. */
@@ -176,22 +176,23 @@ function hurry() {
 
 /** Selects the ant followed from the previous instance, unless it has gone further meanwhile. */
 function welcome() {
-  const ant = units.get(location.hash.slice('#ant='.length));
+  const [id, zoom] = location.hash.slice('#ant='.length).split(',');
+  const ant = units.get(id);
   history.replaceState(null, '', location.pathname);
-  if (ant) focusOn(ant);
+  if (ant) focusOn(ant, Number(zoom) || undefined);
 }
 
 /** Selects an ant wherever it is. */
-async function join(id, instance) {
-  if (instance.id !== layout.id) return enter(instance, id);
+async function join(id, instance, zoom) {
+  if (instance.id !== layout.id) return enter(instance, id, zoom);
   if (!units.has(id)) await refresh();   // it has just come in
-  if (units.has(id)) focusOn(units.get(id));
+  if (units.has(id)) focusOn(units.get(id), zoom);
 }
 
-function focusOn(ant) {
+function focusOn(ant, zoom = (isThief(ant) ? 4 : 1.2) * (small.matches ? .75 : 1)) {
   select(ant);
   place(ant, gameTime(), 0);   // where it is by now, not where it set off
-  Object.assign(camera, { x: ant.sx, y: ant.sy, zoom: (isThief(ant) ? 4 : 1.2) * (small.matches ? .75 : 1) });
+  Object.assign(camera, { x: ant.sx, y: ant.sy, zoom });
   moveCamera();
 }
 
@@ -1440,7 +1441,7 @@ addEventListener('keydown', (event) => {
   if (digit && !event.altKey && !event.metaKey) {
     event.preventDefault();   // browsers change tab or zoom
     if (event.ctrlKey && units.has(selected)) post(units.get(selected), 'shortcut', { key: Number(digit) });
-    else if (shortcuts[digit]) join(shortcuts[digit].id, shortcuts[digit].instance);
+    else if (shortcuts[digit]) join(shortcuts[digit].id, shortcuts[digit].instance, camera.zoom);
   }
   if (event.code === 'Space') {
     event.preventDefault();   // it would press the last button again

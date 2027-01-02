@@ -10,7 +10,7 @@ shows where it was given.
 - **The view follows the selected ant** through any opening, from the garden to a plant or a floor. Everything happens in one tab.
 - The page tells the server who is selected at each poll. An ant that is no longer selected carries on alone within 3 s.
 - **A selected ant walks <b data-p="selection.speed_factor">1.5</b> times faster**, whatever its caste and whatever it does, as long as it is selected. It changes pace at once, even halfway.
-- **Shortcuts**: Ctrl + a digit from 0 to 9 gives that digit to the selected ant; the digit alone selects it again, in any map, and the view goes there. With no ant selected, Ctrl + a digit selects
+- **Shortcuts**: Ctrl + a digit from 0 to 9 gives that digit to the selected ant; the digit alone selects it again, in any map, and the view goes there without zooming. With no ant selected, Ctrl + a digit selects
   too. A digit belongs to one ant, an ant has one digit, shown beside it. They are stored in the database (`Unit.shortcut`), and go with the ant when it dies. What counts is the place of the key:
   no Shift is needed on a French keyboard, and the numeric pad works too.
 
