@@ -65,7 +65,7 @@ The same page, in the browser of a phone or a tablet. **Nothing is added for the
 - **An eye** comes beside the X when the selected ant is out of sight, and brings the view back to it. There are no shortcuts with digits.
 
 On a small screen, each button keeps its place, and **the floors are folded too**, behind the current one. A cross at the end of the row of tools folds them.
-The status bar shrinks as much as needed to stay clear of the floors, however large the stocks. On the first screen, the three heads stand in a row, the dark ant first; a first touch on a head tells about the species, and a button starts the game.
+The status bar shrinks as much as needed to stay clear of the floors, however large the stocks. The first screen spreads over the whole height, with the two links at the very bottom; the heads stand in a pyramid from 620 px high, in a row below, the dark ant first. A first touch on a head tells about the species, and a button starts the game.
 
 ## Status bar
 
