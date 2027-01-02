@@ -5,6 +5,7 @@ from functools import cached_property
 
 from django.conf import settings
 from django.db import models
+from django.db.models.query_utils import DeferredAttribute
 
 from .memory import Link, LinkField, Remembered, SingleLinkField, memory
 from .params import PARAMS
@@ -25,22 +26,22 @@ def new_sha():
 class Kind(Link):
     """Types never change while the server runs: they are read once."""
 
-    known = {}
+    def __init__(self, field):
+        super().__init__(field)
+        self.known = {None: None}
 
     def __get__(self, instance, cls=None):
         if instance is None:
             return self
-        pk = getattr(instance, self.field.attname)
-        if pk is None:
-            return None
-        key = self.field.related_model, pk
-        if key not in self.known:
-            self.known[key] = key[0].objects.get(pk=pk)
-        return self.known[key]
+        pk = getattr(instance, self.attname)
+        if pk not in self.known:
+            self.known[pk] = self.field.related_model.objects.get(pk=pk)
+        return self.known[pk]
 
 
 class KindField(models.ForeignKey):
     forward_related_accessor_class = Kind
+    descriptor_class = DeferredAttribute
 
     def deconstruct(self):
         name, _, args, kwargs = super().deconstruct()
@@ -340,7 +341,7 @@ class Room(Site):
     rx = models.FloatField()
     ry = models.FloatField()
     seed = models.IntegerField()
-    becomes = models.ForeignKey(RoomType, models.PROTECT, null=True, related_name='+')   # use it is being cleared for
+    becomes = KindField(RoomType, models.PROTECT, null=True, related_name='+')   # use it is being cleared for
     mouth = models.JSONField(null=True)   # where the first gallery came in, from which it is cleared
 
     def __str__(self):
@@ -401,8 +402,8 @@ class Room(Site):
 class Tunnel(Site):
     """Gallery between two rooms, along a line. Ants dig it from both ends: `work` from the first, `far_work` from the other."""
 
-    room_a = models.ForeignKey(Room, models.CASCADE, related_name='+')
-    room_b = models.ForeignKey(Room, models.CASCADE, related_name='+')
+    room_a = LinkField(Room, models.CASCADE, related_name='+')
+    room_b = LinkField(Room, models.CASCADE, related_name='+')
     line = models.JSONField()
     far_work = models.FloatField(default=0)
     tiny = models.BooleanField(default=False)   # dug by thief ants: nobody else sees it nor fits in
@@ -423,8 +424,9 @@ class Tunnel(Site):
     @property
     def course(self):
         """Its line from wall to wall, without what lies in its rooms."""
+        ends = self.room_a, self.room_b
         return [tuple(p) for p in self.line if not any(
-            math.hypot((p[0] - room.x) / room.rx, (p[1] - room.y) / room.ry) < 1 for room in (self.room_a, self.room_b))] or self.line
+            math.hypot((p[0] - room.x) / room.rx, (p[1] - room.y) / room.ry) < 1 for room in ends)] or self.line
 
     @property
     def progress(self):
@@ -542,8 +544,8 @@ class Quest(models.Model):
     # Where the player gave the example; neutral work has no site.
     instance = LinkField(Instance, models.CASCADE, null=True, related_name='+')
     branch = models.ForeignKey(Branch, models.CASCADE, null=True, related_name='+')
-    room = models.ForeignKey(Room, models.SET_NULL, null=True, related_name='+')       # to dig, to clear or to plunder; that of the mealybugs to milk, or the mill
-    tunnel = models.ForeignKey(Tunnel, models.SET_NULL, null=True, related_name='+')   # to dig
+    room = LinkField(Room, models.SET_NULL, null=True, related_name='+')               # to dig, to clear or to plunder; that of the mealybugs to milk, or the mill
+    tunnel = LinkField(Tunnel, models.SET_NULL, null=True, related_name='+')           # to dig
     far = models.BooleanField(default=False)   # the gallery is dug from its second end
     x = models.FloatField(null=True)
     y = models.FloatField(null=True)

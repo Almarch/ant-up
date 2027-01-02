@@ -65,7 +65,7 @@ def watching(instance, p, now):
         if player.sees_all or instance.kind == Instance.Kind.PLANT:
             return True
         if instance.kind == Instance.Kind.EXTERIOR:
-            if fog.in_sight(p, fog.eyes(player, instance, now)):
+            if fog.in_sight(p, fog.squares(fog.eyes(player, instance, now))):
                 return True
         else:
             room, tunnel = building.place_at(instance, p)

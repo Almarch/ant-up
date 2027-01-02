@@ -8,7 +8,7 @@ from .building import choices, floor, heaps, place_at, remembered, sight, sketch
 from .collective import resting
 from .combat import FIGHTING, in_contact
 from .economy import heirless, in_royal_chamber, milled_seed, millers, own_brood, royals
-from .fog import explored, eyes, in_sight, lookouts, shape
+from .fog import explored, eyes, in_sight, lookouts, shape, squares
 from .geometry import branch_curve, room_outline, room_props, rooms_of, stalactites, tunnel_curve, tunnels_of
 from .memory import memory
 from .moves import doors
@@ -226,7 +226,7 @@ def state(instance, player, now, known=None):
     fog = {}
     if instance.kind == Instance.Kind.EXTERIOR:
         seen, _ = Exploration.objects.get_or_create(player=player)
-        around = eyes(player, instance, now)
+        around = squares(eyes(player, instance, now))
         fog = {'bushes': lookouts(player, instance), 'version': seen.version, 'lifted': player.sees_all}
         if known != seen.version:
             fog['cells'] = b64encode(seen.cells).decode()

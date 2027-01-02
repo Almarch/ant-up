@@ -25,11 +25,12 @@ browser tab ── GET  /api/instances/<id>/state/  (every 400 ms) ──► vie
 
 `world.skip` runs the same engine through some time at once, when `DEV_TOOLS` is on (`config/settings.py`): units at work (`BUSY`) act every second, the rest by longer steps (`clock.skip_step_seconds`). Steps of a minute for everybody were tried: collectors brought nothing back. The page asks for one minute at a time, as requests are answered one at a time.
 
-**All dates are in game time**, kept by the single `Clock` row. It stands still while the server is stopped, and runs `clock.speed` times faster than real time. A step costs about 50 ms with 700 ants, 0.4 to 0.7 s with ten colonies of 1000, about 0.75 s with twenty of 250 and 1.5 s with twenty of 500, AIs included: **a full garden does not keep up yet**. `clock.speed` must leave time for it.
+**All dates are in game time**, kept by the single `Clock` row. It stands still while the server is stopped, and runs `clock.speed` times faster than real time. On a desktop computer, a step costs about 0.1 s with twenty colonies of 100 ants, 0.2 to 0.35 s with twenty of 250, and 0.5 s (0.8 s at worst) with twenty of 500 or ten of 1000, AIs included. Each page that looks at the garden adds about 13 ms to every poll. `clock.speed` must leave time for all that.
 
 **The world lives in memory** (`memory.py`). Units, items and quests are read once, then `Unit.objects.filter(...)` and the like are answered without SQL. The database is where they are saved: every `clock.save_every_seconds`, and when the server stops. A server that is killed loses that much.
 
 - Code is written as if everything were in the database. A query that is too clever for the memory goes to SQL, once what changed has been saved: correct, but slow. Keep such queries out of `world.advance`.
+- The other tables stay in SQL, but what is read at each step is kept until one of them is written: `memory.find` for a row, `memory.kept` for anything worked out from some tables. Do not change what they return without saving it.
 - Any SQL of the server that mentions these tables is noticed, and so is another world put in the database (`make reset`). Rows changed by hand from outside are not: stop the server first.
 - **A single process** holds the world: never run two servers on the same database. Requests take turns, in the order they came (`one_at_a_time`).
 - `ANTS_CHECK=1 python manage.py test` compares each answer of the memory with that of the database.

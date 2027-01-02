@@ -4,7 +4,9 @@ import random
 
 from django.db.models import Case, Sum, When
 
+from . import building
 from .geometry import branch_at, branch_curve, ground, plant_network, roots, room_at, rooms_of
+from .memory import memory
 from .models import AMAZON_WINGED, QUEENS, WINGED, Branch, Instance, Item, ItemType, Laying, Player, Quest, Room, Unit, UnitType
 from .moves import free_spot
 from .params import PARAMS
@@ -122,7 +124,7 @@ def cut_leaf(ant, leaf, now):
 
 
 def pick_up_new(ant, slug):
-    Item.objects.create(type=ItemType.objects.get(slug=slug), instance=ant.instance, x=ant.x, y=ant.y,
+    Item.objects.create(type=memory.kept(('item', slug), lambda: ItemType.objects.get(slug=slug), ItemType), instance=ant.instance, x=ant.x, y=ant.y,
                         rotation=ant.heading, carrier=ant)
 
 
@@ -207,7 +209,7 @@ def storage(player):
     """Room for sugar and for proteins."""
     size = PARAMS['storage']
     queens = player.units.filter(type__slug__in=QUEENS).count()
-    granaries = [size['protein']['thief_granary' if player.thief else room.size] for nest in Instance.objects.filter(kind='interior') for room in rooms_of(nest.pk)
+    granaries = [size['protein']['thief_granary' if player.thief else room.size] for nest in building.floors() for room in rooms_of(nest.pk)
                  if room.type.slug == 'granary' and room.done and room.owner_id == player.pk]
     if player.thief:
         return queens * size['sugar']['thief_queen'], sum(granaries)
@@ -267,8 +269,8 @@ def millers(player):
 
 def milled_seed(player):
     """The seed that a colony is grinding: the one it was shown, then the closest to it."""
-    quest = Quest.objects.filter(kind='mill', room__owner=player).first()
     seeds = Item.objects.filter(room__type__slug='mill', room__done=True, room__owner=player, type__slug__in=PARAMS['mill'], carrier=None)
+    quest = Quest.objects.filter(kind='mill', room__owner=player).first() if seeds.exists() else None
     return quest and min(seeds.select_related('type').order_by('pk'), default=None,
                          key=lambda seed: math.dist((seed.x, seed.y), (quest.x, quest.y)))
 
@@ -352,8 +354,9 @@ def lay(player, now):
     cost = PARAMS['brood']['egg_protein'] * player.portion
     if player.tested_at != player.units.filter(type__category='ant').count():
         player.tested_at = 0
-    due = Laying.objects.filter(queen__in=[*player.units.filter(type__slug__in=QUEENS)], minutes__isnull=False, next_at__lte=now)
-    for laying in due.order_by('next_at'):
+    queens = {*player.units.filter(type__slug__in=QUEENS).values_list('pk', flat=True)}
+    due = [laying for laying in memory.kept('layings', lambda: [*Laying.objects.all()], Laying) if laying.queen_id in queens and laying.minutes is not None and laying.next_at <= now]
+    for laying in sorted(due, key=lambda laying: laying.next_at):
         queen = laying.queen
         if player.protein < cost - 1e-6:
             continue

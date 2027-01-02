@@ -4,8 +4,7 @@ import math
 import random
 from functools import lru_cache
 
-from django.db.models import Q
-
+from .memory import memory
 from .models import GALLERY, TINY, Branch, Instance, Leaf, Plant, Room, Tunnel
 from .params import PARAMS
 
@@ -33,7 +32,7 @@ def project(p, a, b):
     """Closest point to p on segment ab."""
     dx, dy = b[0] - a[0], b[1] - a[1]
     k = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1)
-    k = min(1, max(0, k))
+    k = 0 if k < 0 else 1 if k > 1 else k
     return a[0] + dx * k, a[1] + dy * k
 
 
@@ -84,14 +83,18 @@ def room_props(room):
 
 
 def room_outline(room, inset=0, points=64):
-    rng = random.Random(room.seed)
+    return outline_of(room.seed, room.x, room.y, room.rx, room.ry, inset, points)
+
+
+@lru_cache(maxsize=4096)
+def outline_of(seed, x, y, rx, ry, inset, points):
+    rng = random.Random(seed)
     waves = [(h, amp, rng.uniform(0, math.tau)) for h, amp in ((2, .035), (3, .03), (5, .018))]
     outline = []
     for i in range(points):
         a = i / points * math.tau
         k = 1 + sum(amp * math.sin(h * a + phase) for h, amp, phase in waves)
-        outline.append((room.x + math.cos(a) * (room.rx * k - inset),
-                        room.y + math.sin(a) * (room.ry * k - inset)))
+        outline.append((x + math.cos(a) * (rx * k - inset), y + math.sin(a) * (ry * k - inset)))
     return outline
 
 
@@ -180,9 +183,17 @@ class Zone:
         left, top, right, bottom = self.box
         return left - 1 < p[0] < right + 1 and top - 1 < p[1] < bottom + 1 and math.dist(p, self.onto(p)) < .5 and self.clear(p, p)
 
+    def beside(self, left, top, right, bottom):
+        """The props that may reach into a box."""
+        return self.props
+
     def clear(self, a, b):
         """Whether no prop stands between a and b."""
-        for x, y, rx, ry in self.props:
+        left, right = (a[0], b[0]) if a[0] < b[0] else (b[0], a[0])
+        top, bottom = (a[1], b[1]) if a[1] < b[1] else (b[1], a[1])
+        for x, y, rx, ry in self.beside(left, top, right, bottom):
+            if x + rx < left or x - rx > right or y + ry < top or y - ry > bottom:
+                continue
             near = project((0, 0), ((a[0] - x) / rx, (a[1] - y) / ry), ((b[0] - x) / rx, (b[1] - y) / ry))
             if math.hypot(*near) < .999:
                 return False
@@ -201,16 +212,30 @@ class Field(Zone):
     def __init__(self, width, height, props, openings=()):
         self.width, self.height, self.props, self.openings = width, height, props, openings
         self.box = 30, 30, width - 30, height - 30
+        self.blocks = {}   # the props of each block of cells
         self.plant_stakes()
 
     def onto(self, p):
         return min(self.width - 30, max(30, p[0])), min(self.height - 30, max(30, p[1]))
 
+    def beside(self, left, top, right, bottom):
+        if len(self.props) < 30:
+            return self.props
+        cell = 4 * CELL
+        block = left // cell, top // cell, right // cell, bottom // cell
+        if block not in self.blocks:
+            if len(self.blocks) > 20000:
+                self.blocks.clear()
+            left, top, right, bottom = block[0] * cell, block[1] * cell, (block[2] + 1) * cell, (block[3] + 1) * cell
+            self.blocks[block] = [prop for prop in self.props for x, y, rx, ry in [prop] if left <= x + rx and x - rx <= right and top <= y + ry and y - ry <= bottom]
+        return self.blocks[block]
+
     def strollable(self, a, b):
         # Nobody strolls over an opening, except to step out of it.
         return self.clear(a, b) and not any(
             math.dist(centre, project(centre, a, b)) < radius < math.dist(centre, a)
-            for centre, radius in self.openings)
+            for centre, radius in self.openings
+            if min(a[0], b[0]) - radius < centre[0] < max(a[0], b[0]) + radius and min(a[1], b[1]) - radius < centre[1] < max(a[1], b[1]) + radius)
 
 
 class Network:
@@ -222,7 +247,7 @@ class Network:
         self.segments = []   # (i, j, line)
         self.lines = []      # node ids of each polyline, None if units never idle there
         self.zones = []
-        self.cells, self.doorsteps = {}, {}
+        self.cells, self.footholds, self.doorsteps = {}, {}, {}
         self.parts = {}      # a number for each set of linked nodes, by node
 
     def add_line(self, points, closed=False, roam=True):
@@ -249,22 +274,28 @@ class Network:
         """Zones and segments that may be the closest to a point of a cell of the map, with their boxes."""
         if (column, row, cell) in self.cells:
             return self.cells[column, row, cell]
-        if cell < 16 * CELL:   # one of those of a cell sixteen times larger
-            boxes = self.close_to(column // 16, row // 16, 16 * cell)
+        if cell < 16 * CELL:   # one of those of a cell four times larger
+            boxes = self.close_to(column // 4, row // 4, 4 * cell)
         else:
             boxes = [(zone.box, zone) for zone in self.zones]
             boxes += [((*map(min, a, b), *map(max, a, b)), s) for s in self.segments for a, b in [(self.nodes[s[0]], self.nodes[s[1]])]]
         x0, y0 = column * cell, row * cell
         x1, y1 = x0 + cell, y0 + cell
-        least = min(math.hypot(max(x1 - left, right - x0), max(y1 - top, bottom - y0)) for (left, top, right, bottom), _ in boxes)
-        close = self.cells[column, row, cell] = [
-            (box, shape) for box, shape in boxes
-            if math.hypot(max(0, box[0] - x1, x0 - box[2]), max(0, box[1] - y1, y0 - box[3])) <= least + 1]
+        least, gaps = math.inf, []
+        for (left, top, right, bottom), _ in boxes:
+            dx, dy = x1 - left if x1 - left > right - x0 else right - x0, y1 - top if y1 - top > bottom - y0 else bottom - y0
+            if dx * dx + dy * dy < least:
+                least = dx * dx + dy * dy
+            dx = left - x1 if left > x1 else x0 - right if x0 > right else 0
+            dy = top - y1 if top > y1 else y0 - bottom if y0 > bottom else 0
+            gaps.append(dx * dx + dy * dy)
+        reach = (math.sqrt(least) + 1) ** 2
+        close = self.cells[column, row, cell] = [item for item, gap in zip(boxes, gaps) if gap <= reach]
         return close
 
     def snap(self, p):
         """Closest walkable point, with the zone or segment holding it."""
-        close = [shape for _, shape in self.close_to(p[0] // CELL, p[1] // CELL, CELL)]
+        close = [shape for _, shape in self.close_to(p[0] // CELL, p[1] // CELL, CELL)] if self.segments else self.zones
         for shape in close:
             if isinstance(shape, Zone) and shape.contains(p):
                 return p, shape
@@ -281,27 +312,35 @@ class Network:
                         todo.append(other)
         return self.parts[node]
 
-    def doorstep(self, p):
-        """Closest walkable point, what holds it, the nodes that one reaches from there, and the sets of linked nodes they belong to."""
+    def foothold(self, p):
+        """The same as `snap`, which is asked for the same places again and again."""
         p = tuple(p)
-        if p not in self.doorsteps:
+        if p not in self.footholds:
+            if len(self.footholds) > 20000:
+                self.footholds.clear()
+            self.footholds[p] = self.snap(p)
+        return self.footholds[p]
+
+    def doorstep(self, spot, here):
+        """The nodes that one reaches from a foothold, and the sets of linked nodes they belong to."""
+        if (spot, here) not in self.doorsteps:
             if len(self.doorsteps) > 20000:
                 self.doorsteps.clear()
-            spot, here = self.snap(p)
             nodes = here.reachable(spot) if isinstance(here, Zone) else here[:2]
-            self.doorsteps[p] = spot, here, nodes, {self.part(i) for i in nodes}
-        return self.doorsteps[p]
+            self.doorsteps[spot, here] = nodes, {self.part(i) for i in nodes}
+        return self.doorsteps[spot, here]
 
     def route(self, start, goal):
         """Walkable polyline from start to the point closest to goal, or None."""
         origin = start
-        start, here, entries, parts = self.doorstep(start)
+        start, here = self.foothold(start)
         if math.dist(origin, start) > 1:   # caught inside a prop
             path = self.route(start, goal)
             return path and [origin, *path]
-        goal, there, exits, others = self.doorstep(goal)
+        goal, there = self.foothold(goal)
         if here is there and (not isinstance(here, Zone) or here.clear(start, goal)):
             return [start, goal]
+        (entries, parts), (exits, others) = self.doorstep(start, here), self.doorstep(goal, there)
         if parts.isdisjoint(others):
             return None
         nodes, left = self.nodes, {GOAL: 0}   # as the crow flies, to look on the side of the goal first
@@ -333,7 +372,7 @@ class Network:
 
     def stroll(self, p, reach):
         """Random nearby destination on the same floor or line, or None."""
-        p, here = self.snap(p)
+        p, here = self.foothold(p)
         if isinstance(here, Zone):
             for _ in range(8):
                 a, d = random.uniform(0, math.tau), random.uniform(.3, 1) * reach
@@ -454,18 +493,38 @@ class Garden(Network):
     def route(self, start, goal):
         # Each pit of an antlion is noticed most of the time, not always.
         noticed = [pit for pit in self.pits if random.random() < PARAMS['wild']['antlion']['avoided']]
+        if self.field.contains(start) and self.field.contains(goal) and self.field.clear(start, goal) and not any(
+                math.dist(pit[:2], project(pit[:2], start, goal)) < pit[2] for pit in noticed):
+            return [tuple(start), tuple(goal)]
         beside = tuple(rock for rock in (*self.field.props, *noticed) if math.dist(rock[:2], project(rock[:2], start, goal)) < rock[2] + 400)
         return around(self.field.width, self.field.height, beside).route(start, goal)
 
 
+class Detour(Network):
+    """The open ground around a few rocks. What one sees from a stake is only looked at when a way goes through it."""
+
+    def __init__(self, field):
+        super().__init__()
+        self.zones.append(field)
+        self.nodes, self.links = field.stakes, Views(field)
+        field.nodes = dict(enumerate(field.stakes))
+
+    def part(self, node):
+        return 0   # the search tells by itself when there is no way
+
+
+class Views(dict):
+    def __init__(self, field):
+        self.field = field
+
+    def __missing__(self, i):
+        self[i] = self.field.reachable(self.field.stakes[i])
+        return self[i]
+
+
 @lru_cache(maxsize=512)
 def around(width, height, rocks):
-    network = Network()
-    field = Field(width, height, rocks)
-    network.zones.append(field)
-    for stake in field.stakes:
-        open_on(network, field, network.add_line([stake], roam=False)[0])
-    return network
+    return Detour(Field(width, height, rocks))
 
 
 @lru_cache(maxsize=8)
@@ -485,10 +544,19 @@ def ground(instance, slight=False):
 
 # ---------------------------------------------------------------- places
 
+def all_rooms(instance_id):
+    """Rooms of a floor, the planned ones too."""
+    return memory.kept(('rooms', instance_id), lambda: [*Room.objects.filter(instance=instance_id)], Room)
+
+
+def all_tunnels(instance_id):
+    return memory.kept(('tunnels', instance_id), lambda: [*Tunnel.objects.filter(room_a__instance=instance_id)], Tunnel)
+
+
 @lru_cache(maxsize=64)
 def rooms_of(instance_id):
     """Rooms one can walk in."""
-    return list(Room.objects.filter(Q(done=True) | Q(work__gt=0, type__passage=False), instance=instance_id).select_related('type', 'instance', 'owner'))
+    return [room for room in all_rooms(instance_id) if room.done or room.work > 0 and not room.type.passage]
 
 
 @lru_cache(maxsize=64)
@@ -498,7 +566,7 @@ def tunnels_of(instance_id):
     While it is dug, a gallery is made of a dead end or two, that end nowhere.
     """
     stretches = []
-    for tunnel in Tunnel.objects.filter(room_a__instance=instance_id).select_related('room_a__type', 'room_b__type'):
+    for tunnel in all_tunnels(instance_id):
         if tunnel.done:
             stretches.append((tunnel, tunnel_curve(tunnel), tunnel.room_a_id, tunnel.room_b_id))
             continue
