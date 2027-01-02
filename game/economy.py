@@ -7,7 +7,7 @@ from django.db.models import Case, Sum, When
 from . import building
 from .geometry import branch_at, branch_curve, ground, plant_network, roots, room_at, rooms_of
 from .memory import memory
-from .models import AMAZON_WINGED, QUEENS, WINGED, Branch, Instance, Item, ItemType, Laying, Player, Quest, Room, Unit, UnitType
+from .models import AMAZON_WINGED, QUEENS, WINGED, Branch, Epitaph, Instance, Item, ItemType, Laying, Player, Quest, Room, Unit, UnitType
 from .moves import free_spot
 from .params import PARAMS
 
@@ -259,6 +259,7 @@ def starve(units, count, now):
     """Each missing meal kills one of the units, at random. Winged ants only die once nobody else is left, and the queen last."""
     rank = Case(When(type__slug__in=QUEENS, then=2), When(type__slug__in=WINGED, then=1), default=0)
     for unit in units.select_related('type', 'instance', 'room').order_by(rank, '?')[:count]:
+        mourn(unit, 'famine')
         die(unit, now)
 
 
@@ -334,6 +335,13 @@ def at_court(player):
 def royals(player):
     """Its queens, and its winged ants at court: it takes one to keep a colony going until 100 ants, and another one per hundred ants. Without any, its player is eliminated."""
     return player.units.filter(type__slug__in=QUEENS).count() + at_court(player).count()
+
+
+def mourn(unit, killer):
+    """Remember what kills the last royal of a player."""
+    player = unit.owner
+    if player and player.token and royals(player) == 1 and (unit.type.slug in QUEENS or at_court(player).filter(pk=unit.pk).exists()):
+        Epitaph.objects.update_or_create(token=player.token, defaults={'text': f'Your last royal has been killed by {killer}.'})
 
 
 def heirless(player):

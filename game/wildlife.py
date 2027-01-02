@@ -238,6 +238,7 @@ def possess(now):
     """The fungus leads the ants it has finished growing in to the top of the closest plant without a husk, where it blooms."""
     for ant in (Unit.objects.filter(type__category='ant', grows_at__lte=now, arrives_at=None, pending__isnull=True)
                 .exclude(action__in=(Unit.Action.HUNT, Unit.Action.FIGHT)).select_related('type', 'instance')):
+        economy.mourn(ant, 'the zombie fungus, Cordyceps')   # a winged ant no longer counts once it has left its chamber
         economy.let_go(ant, now)
         ant.quest, ant.action, ant.target_unit, ant.hangs = None, '', None, False
         here = ant.instance.plant if ant.instance.kind == Instance.Kind.PLANT else ant

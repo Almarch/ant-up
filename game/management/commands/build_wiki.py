@@ -20,7 +20,7 @@ THEMES = {
     'Maps and plants': ('Instance', 'Portal', 'Rock', 'Antlion', 'Plant', 'Branch', 'Leaf'),
     'Anthill': ('RoomType', 'Room', 'Tunnel'),
     'Units and items': ('UnitType', 'Unit', 'ItemType', 'Item', 'Quest', 'Laying'),
-    'Factions and time': ('Player', 'Exploration', 'Magic', 'Clock'),
+    'Factions and time': ('Player', 'Exploration', 'Magic', 'Epitaph', 'Clock'),
 }
 DIAGRAMS = '<!-- diagrams -->'
 

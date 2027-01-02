@@ -32,11 +32,10 @@ def welcome(request):
     """The first screen: a species to choose, or a token to come back with."""
     token = request.COOKIES.get('token')
     player = players.led_by(token)
+    lost = token and not player and (players.epitaph(token) or 'Nobody remembers why.')
     response = render(request, 'game/welcome.html', {
-        'player': player, 'lost': token and not player, 'refusals': {species: players.refusal(species) for species in players.QUEEN}, 'rules': PARAMS['players'],
+        'player': player, 'lost': lost, 'refusals': {species: players.refusal(species) for species in players.QUEEN}, 'rules': PARAMS['players'],
         'turnstile': settings.TURNSTILE_SITE_KEY})
-    if not player:
-        response.delete_cookie('token')
     return response
 
 
@@ -69,7 +68,7 @@ def log_in(request):
     except (ValueError, KeyError, TypeError, AttributeError):
         return JsonResponse({'error': 'Malformed token.'}, status=400)
     if not players.log_in(token, world.game_time(time.time())):
-        return JsonResponse({'error': 'No colony answers to this token. It may have fallen.'}, status=404)
+        return JsonResponse({'error': f'Your colony is lost. {end}' if (end := players.epitaph(token)) else 'No colony answers to this token.'}, status=404)
     memory.flush()
     return let_in({}, token)
 

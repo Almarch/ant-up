@@ -18,7 +18,7 @@
       <input name="token" placeholder="Your token" aria-label="Your token" autocomplete="off" spellcheck="false" required>
       <button>Come back</button>
     </form>
-    <p id="news" role="status">{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. Either no royal was left, or nobody came to see it for {{ rules.days_away }} days, or its queen waited too long for her first order.{% endif %}</p>
+    <p id="news" role="status"{% if lost %} class="refused"{% endif %}>{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. {{ lost }}{% endif %}</p>
     {% if turnstile %}<div class="cf-turnstile" data-sitekey="{{ turnstile }}" data-theme="dark" data-appearance="interaction-only"></div>{% endif %}
     <div id="species">
       <button value="dark" aria-label="Dark ant"><canvas></canvas></button>

@@ -51,6 +51,9 @@ def advance(now):
         if fallen.type.slug in QUEENS and killer.owner and not fallen.type.thief and not killer.type.thief:
             # The brood of a queen goes to whoever gave the last blow. Thief ants make no slaves, and are nobody's.
             fallen.owner.units.filter(type__category='brood').update(owner=killer.owner)
+        name = killer.type.name.lower()
+        economy.mourn(fallen, 'its sister' if killer.owner and killer.owner == fallen.owner else
+                      f'{"an" if name[0] in "aeiou" else "a"} {name}{" of another colony" if killer.owner else ""}')
         die(fallen, packs[pk], now)
     for pk, unit in everyone.items():
         if pk not in killers:

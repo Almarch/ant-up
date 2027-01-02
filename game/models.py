@@ -106,6 +106,13 @@ class Magic(models.Model):
     species = models.CharField(max_length=10)
 
 
+class Epitaph(models.Model):
+    """What ended a colony, for whoever still holds its token."""
+
+    token = models.CharField(max_length=64, unique=True)   # its digest
+    text = models.CharField(max_length=200)
+
+
 class Exploration(models.Model):
     """What a player has seen: the garden, one bit per cell, row after row, and the rooms and galleries underground, by their ids."""
 

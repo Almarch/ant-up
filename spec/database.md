@@ -349,6 +349,11 @@ erDiagram
         CharField token UK
         CharField species
     }
+    Epitaph {
+        BigAutoField id PK
+        CharField token UK
+        CharField text
+    }
     Clock {
         BigAutoField id PK
         FloatField time

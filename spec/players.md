@@ -17,7 +17,7 @@ Black, with the heads of the three species, seen from the front, in a pyramid: t
 - **A species without any place left is grey**, and says why.
 - The logo is at the very top, without its head: three others are right below. At the bottom right, two icons open the source code on GitHub and the wiki, each in another tab: nobody loses a token that is being shown.
 - Above the heads, a token opens the colony that goes with it.
-- Whoever already has a colony in this browser finds a link to it, and is told when it was lost.
+- Whoever already has a colony in this browser finds a link to it. Once it is lost, the page says [why](#how-it-ends) until another one is started.
 
 ## Tokens
 
@@ -65,5 +65,11 @@ Places are few, and a script could take them all. **A new player has <b data-p="
 - **Dark ants**: an AI leads what remains. Without any queen, nobody is born any more, and the colony slowly dies out. Whoever only stayed away leaves a queen: the AI then goes on with a living colony, that counts like any other.
 - **Amazons and thief ants**: nobody leads them any more. They only do what they do by themselves, and do not count.
 - Once the last ant is dead, the anthill [falls into ruin](population.md#ruins). A colony that has nothing left is erased.
+
+**The player is told why.** The digest of a dead token is kept with what ended its colony (`Epitaph`). The first screen says it, in the browser of the player as to whoever logs in with that token:
+
+- `Your last royal has been killed by` famine, the zombie fungus, a spider, a worker of another colony, its sister… Only the last one counts: a queen whose princess still holds the court is not the end.
+- Or the last royal has fled (a winged ant that left the princely chamber), nobody has come for <b data-p="players.days_away">3</b> days, or the first order never came.
+- A colony that fell before this was written down has no known cause.
 
 The days are those of the game: they stand still while the server is stopped.

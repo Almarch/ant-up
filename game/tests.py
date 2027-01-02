@@ -20,7 +20,7 @@ from .geometry import ROCK_MARGIN, Zone, branch_at, branch_curve, corridor, exte
 from .management.commands.build_wiki import THEMES, wiki
 from .memory import memory
 from .models import (
-    Exploration, Antlion, Clock, Instance, Item, ItemType, Laying, Leaf, Plant, Player, Portal, Quest, Room, RoomType, Tunnel, Unit, UnitType,
+    Exploration, Antlion, Clock, Epitaph, Instance, Item, ItemType, Laying, Leaf, Plant, Player, Portal, Quest, Room, RoomType, Tunnel, Unit, UnitType,
 )
 from .moves import cut, length
 from .params import PARAMS
@@ -3152,7 +3152,8 @@ class WorldTests(TestCase):
         self.player.units.filter(type__slug__in=('princess', 'prince')).delete()
         players.keep(0)
         self.assertEqual(state().status_code, 403)
-        self.assertContains(self.client.get('/'), 'Your colony is lost')
+        for _ in range(2):
+            self.assertContains(self.client.get('/'), 'Your colony is lost. Your last royal has fled the royal chamber.')
         player = Player.objects.get(pk=self.player.pk)
         self.assertEqual((player.ai, player.token), (True, ''))   # an AI leads its last ants
         self.assertNotIn(player, players.playing())
@@ -3162,6 +3163,37 @@ class WorldTests(TestCase):
         players.keep(0)
         self.assertFalse(Player.objects.filter(pk=player.pk).exists())
 
+    def test_a_dead_token_tells_what_killed_the_colony(self):
+        token, queen = self.client.cookies['token'].value, self.player.units.get(type__slug='queen')
+        place = {field: getattr(queen, field) for field in ('type', 'owner', 'instance', 'room', 'x', 'y')}
+        economy.starve(Unit.objects.filter(pk=queen.pk), 1, 0)
+        self.assertEqual(players.epitaph(token), '')   # her heirs go on without her
+        economy.at_court(self.player).delete()
+        amazons = Player.objects.get(amazon=True)
+        for slug, owner, sick, end in (('spider', None, None, 'a spider.'), ('amazon_worker', amazons, None, 'an amazon worker of another colony.'),
+                                       ('worker', self.player, 1e9, 'its sister.')):
+            queen = Unit.objects.create(**place, grows_at=sick)
+            Unit.objects.filter(pk=queen.pk).update(wounds=queen.life - 1, wounded_at=0)
+            killer = Unit.objects.create(type=UnitType.objects.get(slug=slug), owner=owner, instance=queen.instance, room=queen.room, x=queen.x + 60, y=queen.y, action=combat.FIGHT, target_unit=queen)
+            with patch('game.combat.look_out'), patch('game.combat.call_for_help'):
+                for now in range(1, 15):
+                    combat.advance(now)
+            self.assertFalse(Unit.objects.filter(pk=queen.pk).exists(), slug)
+            self.assertEqual(players.epitaph(token), f'Your last royal has been killed by {end}')
+            killer.delete()
+        plant = Plant.objects.filter(kind='bush').first()
+        queen = Unit.objects.create(**{**place, 'instance': plant.instance, 'room': None, 'x': plant.summit[0], 'y': plant.summit[1]}, grows_at=1)
+        wildlife.possess(2)
+        self.assertFalse(Unit.objects.filter(pk=queen.pk).exists())
+        self.assertIn('killed by the zombie fungus, Cordyceps.', players.epitaph(token))
+        queen = Unit.objects.create(**place)
+        economy.starve(Unit.objects.filter(pk=queen.pk), 1, 0)
+        players.keep(0)
+        end = 'Your colony is lost. Your last royal has been killed by famine.'
+        self.assertContains(self.client.get('/'), end)
+        answer = self.client.post('/api/login/', json.dumps({'token': token}), 'application/json')
+        self.assertEqual((answer.status_code, answer.json()['error']), (404, end))
+
     def test_who_stays_away_loses_the_colony(self):
         thieves = self.thieves()
         Player.objects.filter(pk=self.player.pk).update(token='dark')
@@ -3170,6 +3202,7 @@ class WorldTests(TestCase):
         self.assertEqual(Player.objects.exclude(token='').count(), 2)
         players.keep(late + 1)
         self.assertEqual(Player.objects.exclude(token='').count(), 0)
+        self.assertEqual({*Epitaph.objects.values_list('text', flat=True)}, {'Nobody has come to see it for 3 days.'})
         self.assertEqual([Player.objects.get(pk=pk).ai for pk in (self.player.pk, thieves.pk)], [True, False])   # an AI only knows dark ants
 
     def test_a_new_player_has_to_give_an_order(self):
@@ -3197,6 +3230,7 @@ class WorldTests(TestCase):
         self.assertEqual(babies.count(), 1)
         players.keep(slow.arrived_at + rules['order_within_seconds'] + 1)
         self.assertEqual([Player.objects.filter(pk=player.pk).exists() for player in (never, slow, quick)], [True, False, True])
+        self.assertIn('first order', Epitaph.objects.get(token=slow.token).text)
         self.assertFalse(Unit.objects.filter(type__slug__in=('thief_queen', 'thief_worker', 'small_baby_mealybug')).exists())
         players.keep(never.arrived_at + rules['enter_within_seconds'] + 1)
         self.assertEqual([Player.objects.filter(pk=player.pk).exists() for player in (never, quick)], [False, True])
