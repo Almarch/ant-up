@@ -142,6 +142,18 @@ The wiki (`doc/`) is a static site that stands alone: see [The wiki](wiki.md). `
 
 ## Toward deployment
 
+On a server with Docker and `make`, whose ports 80 and 443 are open and to which the domain points:
+
+```sh
+git clone https://github.com/Almarch/ant-up.git && cd ant-up/deploy
+# the domain, ant-up.fr, is at the top of compose.yml
+make .env     # once: then add TURNSTILE_SITE_KEY=… and TURNSTILE_SECRET=… in there, from Cloudflare, to keep robots away
+make cert     # once: the certificate, renewed by itself afterwards
+make up
+```
+
+Then `make update` for the last release, `make check` to see who plays, `make token sp=dark` for a [magic token](players.md#tokens), `make backup` and `make logs`.
+
 - `config/settings.py` is made for development, and reads `DEBUG`, `SECRET_KEY`, `HOSTS` (separated by commas) and `DATABASE` (path of the file) from the environment. The `Dockerfile` sets `DEBUG=0`: the server then refuses to start without a `SECRET_KEY`.
 - The image runs gunicorn with one worker, and keeps the world in the volume `/data`. Without `DEBUG`, Django serves the static files itself (`config/urls.py`).
 - **Continuous integration** (`.github/workflows/ci.yml`): every pull request to `main` runs the tests, looks for a missing migration and builds the image.
