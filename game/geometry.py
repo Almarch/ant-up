@@ -2,8 +2,9 @@
 import heapq
 import math
 import random
-from functools import lru_cache
+from functools import cached_property, lru_cache
 
+from ._engine import Boxes, Discs, Floor, Line
 from .memory import memory
 from .models import GALLERY, TINY, Branch, Instance, Leaf, Plant, Room, Tunnel
 from .params import PARAMS
@@ -210,7 +211,7 @@ class Field(Zone):
     """The garden: open ground with rocks to walk around. Bushes are walked under."""
 
     def __init__(self, width, height, props, openings=()):
-        self.width, self.height, self.props, self.openings = width, height, props, openings
+        self.width, self.height, self.props, self.openings = width, height, props, Discs(openings)
         self.box = 30, 30, width - 30, height - 30
         self.blocks = {}   # the props of each block of cells
         self.plant_stakes()
@@ -232,10 +233,7 @@ class Field(Zone):
 
     def strollable(self, a, b):
         # Nobody strolls over an opening, except to step out of it.
-        return self.clear(a, b) and not any(
-            math.dist(centre, project(centre, a, b)) < radius < math.dist(centre, a)
-            for centre, radius in self.openings
-            if min(a[0], b[0]) - radius < centre[0] < max(a[0], b[0]) + radius and min(a[1], b[1]) - radius < centre[1] < max(a[1], b[1]) + radius)
+        return self.clear(a, b) and not self.openings.entered(a, b)
 
 
 class Network:
@@ -247,7 +245,7 @@ class Network:
         self.segments = []   # (i, j, line)
         self.lines = []      # node ids of each polyline, None if units never idle there
         self.zones = []
-        self.cells, self.footholds, self.doorsteps = {}, {}, {}
+        self.footholds, self.doorsteps = {}, {}
         self.parts = {}      # a number for each set of linked nodes, by node
 
     def add_line(self, points, closed=False, roam=True):
@@ -270,32 +268,15 @@ class Network:
     def nearest(self, p, ids):
         return min(ids, key=lambda i: math.dist(p, self.nodes[i]))
 
-    def close_to(self, column, row, cell):
-        """Zones and segments that may be the closest to a point of a cell of the map, with their boxes."""
-        if (column, row, cell) in self.cells:
-            return self.cells[column, row, cell]
-        if cell < 16 * CELL:   # one of those of a cell four times larger
-            boxes = self.close_to(column // 4, row // 4, 4 * cell)
-        else:
-            boxes = [(zone.box, zone) for zone in self.zones]
-            boxes += [((*map(min, a, b), *map(max, a, b)), s) for s in self.segments for a, b in [(self.nodes[s[0]], self.nodes[s[1]])]]
-        x0, y0 = column * cell, row * cell
-        x1, y1 = x0 + cell, y0 + cell
-        least, gaps = math.inf, []
-        for (left, top, right, bottom), _ in boxes:
-            dx, dy = x1 - left if x1 - left > right - x0 else right - x0, y1 - top if y1 - top > bottom - y0 else bottom - y0
-            if dx * dx + dy * dy < least:
-                least = dx * dx + dy * dy
-            dx = left - x1 if left > x1 else x0 - right if x0 > right else 0
-            dy = top - y1 if top > y1 else y0 - bottom if y0 > bottom else 0
-            gaps.append(dx * dx + dy * dy)
-        reach = (math.sqrt(least) + 1) ** 2
-        close = self.cells[column, row, cell] = [item for item, gap in zip(boxes, gaps) if gap <= reach]
-        return close
+    @cached_property
+    def boxes(self):
+        """What one walks on, once it is all there."""
+        return Boxes([*((zone.box, zone) for zone in self.zones),
+                      *(((*map(min, a, b), *map(max, a, b)), s) for s in self.segments for a, b in [(self.nodes[s[0]], self.nodes[s[1]])])], CELL)
 
     def snap(self, p):
         """Closest walkable point, with the zone or segment holding it."""
-        close = [shape for _, shape in self.close_to(p[0] // CELL, p[1] // CELL, CELL)] if self.segments else self.zones
+        close = self.boxes.near(*p) if self.segments else self.zones
         for shape in close:
             if isinstance(shape, Zone) and shape.contains(p):
                 return p, shape
@@ -582,44 +563,31 @@ def corridor(tunnel):
     return [p for p in tunnel_curve(tunnel) if not room_at(tunnel.room_a.instance, p)]
 
 
+@lru_cache(maxsize=256)
+def axis(tunnel):
+    """The same, to tell how far along it a point is."""
+    return Line(corridor(tunnel))
+
+
 grown = []   # sites dug a little further during this step: the ground is worked out again at its end, once for all
 
 
 def forget():
     """The ground has changed under the garden."""
     grown.clear()
-    for known in (rooms_of, tunnels_of, interior_network, corridor, rooms_near, tunnels_near):
+    for known in (rooms_of, tunnels_of, interior_network, corridor, axis, places):
         known.cache_clear()
 
 
-@lru_cache(maxsize=None)
-def rooms_near(instance_id, column, row, cell=CELL):
-    """Rooms that reach a cell of the map, looked for among those of a cell sixteen times larger."""
-    left, top = column * cell, row * cell
-    rooms = rooms_near(instance_id, column // 16, row // 16, 16 * cell) if cell == CELL else [(room, *room.cavity) for room in rooms_of(instance_id)]
-    return [(room, x, y, rx, ry) for room, x, y, rx, ry in rooms
-            if x - rx <= left + cell and x + rx >= left and y - ry <= top + cell and y + ry >= top]
-
-
-@lru_cache(maxsize=None)
-def tunnels_near(instance_id, slight, column, row, cell=CELL):
-    """Galleries that are the closest somewhere in a cell of the map, as (tunnel, points)."""
-    middle = (column + .5) * cell, (row + .5) * cell
-    tunnels = (tunnels_near(instance_id, slight, column // 16, row // 16, 16 * cell) if cell == CELL else
-               [(tunnel, line) for tunnel, line, *_ in tunnels_of(instance_id) if slight or not tunnel.tiny])
-    far = [(min(math.dist(middle, q) for q in line), tunnel, line) for tunnel, line in tunnels]
-    least = min((d for d, *_ in far), default=0)
-    return [(tunnel, line) for d, tunnel, line in far if d <= least + cell * 1.5]
+@lru_cache(maxsize=64)
+def places(instance_id):
+    """Finds the room or the gallery of a point."""
+    return Floor([(room, *room.cavity) for room in rooms_of(instance_id)], [(tunnel, tunnel.tiny, line) for tunnel, line, *_ in tunnels_of(instance_id)], CELL)
 
 
 def room_at(instance, p):
     """Room of the point, or None in a gallery and outdoors."""
-    if instance.kind != Instance.Kind.INTERIOR:
-        return None
-    for room, x, y, rx, ry in rooms_near(instance.pk, p[0] // CELL, p[1] // CELL):
-        if math.hypot((p[0] - x) / rx, (p[1] - y) / ry) < 1:
-            return room
-    return None
+    return places(instance.pk).room(p) if instance.kind == Instance.Kind.INTERIOR else None
 
 
 def spot_in(room):

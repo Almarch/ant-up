@@ -13,3 +13,4 @@ spec
 environment.yml
 **/__pycache__
 db.sqlite3*
+game/_engine.*

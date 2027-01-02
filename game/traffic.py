@@ -3,11 +3,11 @@
 A major has the right of way. Whatever comes the other way goes back to the room behind it, and waits there until she is out.
 """
 import math
-from bisect import bisect_left, bisect_right
 from collections import defaultdict
 
-from . import building, collective, combat
-from .geometry import corridor, ground, project, room_at, spot_in
+from . import collective, combat
+from ._engine import Queue
+from .geometry import axis, corridor, ground, places, room_at, spot_in
 from .models import Instance, Unit
 from .moves import cut, length
 
@@ -21,14 +21,18 @@ class Walker:
 
     def __init__(self, unit, now):
         self.unit = unit
-        self.spots = [unit.position(now + AHEAD * i / 4) for i in range(5 if unit.arrives_at else 1)]
-        self.tunnels = [building.place_at(unit.instance, spot, unit.slight)[1] for spot in self.spots]
+        self.spots, self.tunnels = places(unit.instance_id).follow(unit, unit.slight, [now + AHEAD * i / 4 for i in range(5 if unit.arrives_at else 1)])
         self.crosses = {tunnel.pk for tunnel in self.tunnels if tunnel}
 
     def enter(self, tunnel):
         self.here, self.there = along(tunnel, self.spots[0]), along(tunnel, self.spots[-1])
         self.inside = self.tunnels[0] == tunnel
         return self
+
+    @property
+    def state(self):
+        """What the engine needs to tell whether it comes too close to another one."""
+        return self.here, self.there, self.unit.pk, self.major, self.fights, self.unit.type.body[0] * self.unit.size, self.unit.reach if self.fights else 0
 
     @property
     def major(self):
@@ -45,13 +49,7 @@ class Walker:
 
 def along(tunnel, p):
     """Distance from the first room of a gallery. Beyond its ends, it goes on into the rooms."""
-    line, passed, best = corridor(tunnel), 0, (math.inf, 0)
-    for a, b in zip(line, line[1:]):
-        near = project(p, a, b)
-        best = min(best, (math.dist(p, near), passed + math.dist(a, near)))
-        passed += math.dist(a, b)
-    off, s = best
-    return -off if s == 0 else passed + off if s == passed else s
+    return axis(tunnel).along(p)
 
 
 def open_wide(tunnel):
@@ -77,39 +75,26 @@ def regulate(now):
         crowd = [walkers[i].enter(tunnel) for i in sorted(inside[tunnel.pk]) if tunnel.pk in walkers[i].crosses]
         drivers = [walker for walker in crowd if walker.major]
         # Majors settle it between them first, then again as long as somebody has to stop or turn back.
-        places = sorted(major.here for major in drivers)
+        order = sorted(crowd, key=lambda walker: not walker.major)
+        queue = Queue([walker.state for walker in order], CONTACT)
         for _ in range(3):
-            if not any([settle(tunnel, major, other, drivers, places, inside, now) for major in drivers for other in sorted(crowd, key=lambda w: not w.major)]):
+            k = first = queue.next(0)
+            while k >= 0:
+                major, other = order[k // len(order)], order[k % len(order)]
+                for walker in give_way(tunnel, major, other, drivers, now):
+                    walker.__init__(walker.unit, now)
+                    queue.update(order.index(walker), walker.enter(tunnel).state)
+                    for pk in walker.crosses:
+                        inside[pk].add(walker.rank)
+                k = queue.next(k + 1)
+            if first < 0:
                 break
 
 
-def settle(tunnel, major, other, drivers, places, inside, now):
-    """Look at two units of a gallery. Whether the way of one of them has changed. `places`: where the majors are, in order."""
-    if other is major or other.major and other.unit.pk < major.unit.pk:
-        return False
-    if bisect_right(places, min(major.here, other.here)) < bisect_left(places, max(major.here, other.here)):   # there is one in between
-        return False
-    changed = give_way(tunnel, major, other, drivers, now)
-    for walker in changed:
-        walker.__init__(walker.unit, now)
-        walker.enter(tunnel)
-        for pk in walker.crosses:
-            inside[pk].add(walker.rank)
-    places[:] = sorted(major.here for major in drivers)
-    return bool(changed)
-
-
 def give_way(tunnel, major, other, drivers, now):
-    """Keep two units from crossing. Returns those whose way has changed."""
+    """Keep two units that come too close from crossing. Returns those whose way has changed."""
     side = 1 if other.here > major.here else -1
-    contact = CONTACT * sum(walker.unit.type.body[0] * walker.unit.size for walker in (major, other))
-    if other.fights:   # whoever attacks has to come within reach, however long its own body is
-        contact = min(contact, CONTACT * (other.unit.reach + major.unit.type.body[0]))
-    gap, soon = (other.here - major.here) * side, (other.there - major.there) * side
     comes, pushes = (other.there - other.here) * side < -1, (major.there - major.here) * side > 1
-    face_to_face = comes and pushes and other.major   # they settle it from afar
-    if soon >= min(contact, gap - .5) and not face_to_face:
-        return []
     if not pushes and other.unit.arrives_at is not None:
         hold(other, now)
         return [other]

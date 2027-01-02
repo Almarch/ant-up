@@ -6,7 +6,7 @@ from copy import copy
 from django.db.models import Q
 
 from . import economy, geometry
-from .geometry import CELL, ground, project, room_at, rooms_of, tunnel_curve, tunnels_near, tunnels_of
+from .geometry import ground, places, project, room_at, rooms_of, tunnel_curve, tunnels_of
 from .memory import memory
 from .models import DEEPEST, GALLERY, QUEENS, TINY, Exploration, Instance, Item, ItemType, Portal, Quest, Room, RoomType, Tunnel, Unit
 from .moves import doors
@@ -886,10 +886,7 @@ def found(queen):
 def place_at(instance, p, slight=True):
     """(room, None) or (None, tunnel) holding the point. Whoever is not slight cannot be in a gallery of thief ants."""
     room = room_at(instance, p)
-    if room:
-        return room, None
-    near = tunnels_near(instance.pk, slight, p[0] // CELL, p[1] // CELL)
-    return None, (near[0] if len(near) == 1 else min(near, default=(None,), key=lambda stretch: min(math.dist(p, q) for q in stretch[1])))[0]
+    return room, None if room else places(instance.pk).tunnel(p, slight)
 
 
 def sight(player, instance, now):

@@ -3,6 +3,7 @@ import math
 import random
 
 from . import economy
+from ._engine import Discs
 from .building import place_at
 from .geometry import corridor, ground, project, room_at, rooms_of, spot_in, tunnels_of
 from .models import Antlion, Instance, Leaf, Plant, Portal, Room, Unit, UnitType
@@ -237,6 +238,7 @@ def possess(now):
     """The fungus leads the ants it has finished growing in to the top of the closest plant without a husk, where it blooms."""
     for ant in (Unit.objects.filter(type__category='ant', grows_at__lte=now, arrives_at=None, pending__isnull=True)
                 .exclude(action__in=(Unit.Action.HUNT, Unit.Action.FIGHT)).select_related('type', 'instance')):
+        economy.mourn(ant, 'the zombie fungus, Cordyceps')   # a winged ant no longer counts once it has left its chamber
         economy.let_go(ant, now)
         ant.quest, ant.action, ant.target_unit, ant.hangs = None, '', None, False
         here = ant.instance.plant if ant.instance.kind == Instance.Kind.PLANT else ant
@@ -259,11 +261,10 @@ def bloom(plant, until):
 def trap(now):
     """Whatever ant has walked into the pit of an antlion is devoured, with what it carries. A queen gets out of it."""
     pits = list(Antlion.objects.all())
+    holes = Discs([((pit.x, pit.y), pit.radius) for pit in pits])
     for ant in Unit.objects.filter(type__category='ant', instance__kind='exterior', arrives_at__isnull=False).exclude(type__slug__endswith='queen'):
-        xs, ys = zip(*ant.path)
-        close = [pit for pit in pits if min(xs) - pit.radius < pit.x < max(xs) + pit.radius and min(ys) - pit.radius < pit.y < max(ys) + pit.radius]
-        walked = close and [*cut(ant.path, max(0, now - ant.departed_at) * ant.path_speed)]
-        if any(math.dist((pit.x, pit.y), project((pit.x, pit.y), a, b)) < pit.radius for pit in close for a, b in zip(walked, walked[1:])):
+        walked = holes.beside(ant.path) and [*cut(ant.path, max(0, now - ant.departed_at) * ant.path_speed)]
+        if walked and any(math.dist((pit.x, pit.y), project((pit.x, pit.y), a, b)) < pit.radius for pit in pits for a, b in zip(walked, walked[1:])):
             if ant.cargo:
                 ant.cargo.delete()
             ant.delete()

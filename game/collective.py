@@ -5,6 +5,7 @@ import math
 import random
 
 from . import building, economy, wildlife
+from ._engine import close_by
 from .geometry import ground, room_at, room_props, rooms_of, spot_in
 from .memory import memory
 from .models import QUEENS, WINGED, Instance, Item, Leaf, Portal, Quest, Room, Unit
@@ -164,7 +165,7 @@ def work(unit, now):
             clod = clods.filter(carrier=None).exclude(pk__in=claimed('target_item')).order_by('?').first()
             return bool(clod) and travel(unit, now, clod.instance, (clod.x, clod.y), Action.GRAB, clod)
         room = any_room(unit)
-        return travel(unit, now, room.instance, spot_in(room), Action.GATHER)
+        return bool(room) and travel(unit, now, room.instance, spot_in(room), Action.GATHER)
     if quest.kind in LOST:
         bit = nearest(unit, Item.objects.filter(**LOST[quest.kind], room__owner=unit.owner, carrier=None).exclude(pk__in=claimed('target_item')), now)
         if bit:
@@ -240,7 +241,8 @@ def nearest(unit, things, now):
 
 
 def any_room(unit):
-    return random.choice([room for room in own_rooms(unit) if not room.type.passage and not room.side_view])
+    rooms = [room for room in own_rooms(unit) if not room.type.passage and not room.side_view]
+    return random.choice(rooms) if rooms else None
 
 
 def prey_of(unit, cargo):
@@ -409,20 +411,14 @@ def meetings(now):
     for ant in ants:
         if ant.pk not in loaded:
             groups.setdefault((ant.instance_id, ant.owner_id), []).append((ant, ant.position(now)))
-    cell = max(rules['detour'], rules['detour_when_selected'])
+    reach = max(rules['detour'], rules['detour_when_selected'])
     for group in groups.values():
-        busy, cells, moving = set(), {}, {}
-        for i, (ant, p) in enumerate(group):
-            cells.setdefault((p[0] // cell, p[1] // cell), []).append(i)
-            if ant.arrives_at is not None:
-                moving.setdefault((p[0] // cell, p[1] // cell), []).append(i)
-        for i, (a, p) in enumerate(group):
+        busy, spots = set(), [p for _, p in group]
+        for i, around in close_by(spots, [ant.arrives_at is not None for ant, _ in group], reach):   # two that stand still do not meet
+            a, p = group[i]
             if a.pk in busy:
                 continue
-            column, row = p[0] // cell, p[1] // cell
-            others = moving if a.arrives_at is None else cells   # two that stand still do not meet
-            around = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in others.get((column + dx, row + dy), ()) if j > i and math.dist(p, group[j][1]) <= cell]
-            for b, q in (group[j] for j in sorted(around)):
+            for b, q in (group[j] for j in around):
                 near = rules['detour_when_selected' if held(a, now) or held(b, now) else 'detour']
                 if (math.dist(p, q) > near or b.pk in busy
                         or a.arrives_at is None and b.arrives_at is None

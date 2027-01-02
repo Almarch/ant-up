@@ -1,6 +1,7 @@
 import itertools
 import json
 import math
+import random
 import re
 import time
 from io import BytesIO, StringIO
@@ -14,18 +15,40 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.test import TestCase
 
-from . import ai, building, collective, combat, economy, fog, players, population, serializers, traffic, wildlife, world
+from . import _engine, ai, building, collective, combat, economy, fog, players, population, serializers, traffic, wildlife, world
 from .geometry import ROCK_MARGIN, Zone, branch_at, branch_curve, corridor, exterior_network, forget, ground, room_props, stalactites, tunnels_of
 from .management.commands.build_wiki import THEMES, wiki
 from .memory import memory
 from .models import (
-    Exploration, Antlion, Clock, Instance, Item, ItemType, Laying, Leaf, Plant, Player, Portal, Quest, Room, RoomType, Tunnel, Unit, UnitType,
+    Exploration, Antlion, Clock, Epitaph, Instance, Item, ItemType, Laying, Leaf, Plant, Player, Portal, Quest, Room, RoomType, Tunnel, Unit, UnitType,
 )
 from .moves import cut, length
 from .params import PARAMS
 
 
 class WorldTests(TestCase):
+    def test_the_engine_finds_the_same_as_a_plain_search(self):
+        draw = random.Random(3)
+        spots = [(draw.uniform(-500, 3000), draw.uniform(-500, 3000)) for _ in range(200)]
+        lines = [(i, i % 3 == 0, spots[i:i + 4]) for i in range(0, 120, 4)]
+        rooms = [(i, x, y, 150, 90) for i, (x, y) in enumerate(spots[120:150])]
+        floor, eyes = _engine.Floor(rooms, lines, 60), _engine.Eyes(spots[:20], 400)
+        discs = _engine.Discs([(spot, 50) for spot in spots[:50]])
+        for p in spots:
+            self.assertEqual(floor.room(p), next((i for i, x, y, rx, ry in rooms if math.hypot((p[0] - x) / rx, (p[1] - y) / ry) < 1), None))
+            for slight in (False, True):
+                self.assertEqual(floor.tunnel(p, slight), min((min(math.dist(p, q) for q in line), i) for i, tiny, line in lines if slight or not tiny)[1])
+            self.assertEqual(eyes.see(p), any(math.dist(p, eye) < 400 for eye in spots[:20]))
+            self.assertEqual(discs.hold(p), any(math.dist(p, spot) < 50 for spot in spots[:50]))
+            self.assertEqual([i for _, i in discs.within(p, 300)], [i for i in range(50) if math.dist(p, spots[i]) < 300])
+        pairs = {(i, j) for i, others in _engine.close_by(spots, [i % 2 for i in range(200)], 90) for j in others}
+        self.assertEqual(pairs, {(i, j) for j in range(200) for i in range(j) if (i % 2 or j % 2) and math.dist(spots[i], spots[j]) <= 90})
+        # What is explored stays so, and nothing is seen beyond the edges.
+        cells = _engine.explore(bytes([0, 0, 0, 1]), 10, 10, [(50, 50)], 200, 100)
+        self.assertEqual([i for i in range(100) if cells[i // 8] >> i % 8 & 1], [0, 1, 10, 11, 24])
+        with self.assertRaises(TypeError):
+            floor.room(None)
+
     @classmethod
     def setUpTestData(cls):
         call_command('seed_showroom', verbosity=0, stdout=open('/dev/null', 'w'))
@@ -575,6 +598,14 @@ class WorldTests(TestCase):
             economy.raise_brood(self.player, 600, 0)
         egg.refresh_from_db()
         self.assertEqual((egg.type.slug, egg.owner), ('amazon_worker', self.player))
+
+    def test_a_colony_without_any_room_moves_no_soil(self):
+        ant = self.ant('worker', self.interior)
+        ant.quest = Quest.objects.create(kind='soil')
+        Room.objects.filter(owner=self.player).update(owner=None)
+        self.assertFalse(collective.work(ant, 0))
+        economy.pick_up_new(ant, 'soil')
+        self.assertFalse(collective.work(ant, 0))
 
     def test_raids_are_an_example(self):
         cradle = Room.objects.get(type__slug='nursery', owner__amazon=True)
@@ -3003,7 +3034,7 @@ class WorldTests(TestCase):
         for name, text in pages.items():
             self.assertNotIn('<!--', text)   # what is not for players goes to spec/
             for target, anchor in re.findall(r'href="([\w.]*)(?:#([\w-]+))?"', text):
-                if not target.endswith('.css'):
+                if not target.endswith(('.css', '.png')):
                     self.assertIn(target or name, pages)
                     self.assertTrue(not anchor or f'id="{anchor}"' in pages[target or name], f'{name}: {target}#{anchor}')
 
@@ -3018,7 +3049,7 @@ class WorldTests(TestCase):
 
     def test_the_wiki_stands_alone(self):
         doc = settings.BASE_DIR / 'doc'
-        for page in doc.glob('*.*'):
+        for page in (page for page in doc.glob('*.*') if page.suffix not in ('.webp', '.png')):
             text = page.read_text()
             self.assertFalse(re.search(r'^import |^export |\bimport\(|\bfetch\(', text, re.M), page.name)
             for address in re.findall(r"""(?:href|src)=['"]([^'"#$]+)""", text):
@@ -3121,7 +3152,8 @@ class WorldTests(TestCase):
         self.player.units.filter(type__slug__in=('princess', 'prince')).delete()
         players.keep(0)
         self.assertEqual(state().status_code, 403)
-        self.assertContains(self.client.get('/'), 'Your colony is lost')
+        for _ in range(2):
+            self.assertContains(self.client.get('/'), 'Your colony is lost. Your last royal has fled the royal chamber.')
         player = Player.objects.get(pk=self.player.pk)
         self.assertEqual((player.ai, player.token), (True, ''))   # an AI leads its last ants
         self.assertNotIn(player, players.playing())
@@ -3131,6 +3163,37 @@ class WorldTests(TestCase):
         players.keep(0)
         self.assertFalse(Player.objects.filter(pk=player.pk).exists())
 
+    def test_a_dead_token_tells_what_killed_the_colony(self):
+        token, queen = self.client.cookies['token'].value, self.player.units.get(type__slug='queen')
+        place = {field: getattr(queen, field) for field in ('type', 'owner', 'instance', 'room', 'x', 'y')}
+        economy.starve(Unit.objects.filter(pk=queen.pk), 1, 0)
+        self.assertEqual(players.epitaph(token), '')   # her heirs go on without her
+        economy.at_court(self.player).delete()
+        amazons = Player.objects.get(amazon=True)
+        for slug, owner, sick, end in (('spider', None, None, 'a spider.'), ('amazon_worker', amazons, None, 'an amazon worker of another colony.'),
+                                       ('worker', self.player, 1e9, 'its sister.')):
+            queen = Unit.objects.create(**place, grows_at=sick)
+            Unit.objects.filter(pk=queen.pk).update(wounds=queen.life - 1, wounded_at=0)
+            killer = Unit.objects.create(type=UnitType.objects.get(slug=slug), owner=owner, instance=queen.instance, room=queen.room, x=queen.x + 60, y=queen.y, action=combat.FIGHT, target_unit=queen)
+            with patch('game.combat.look_out'), patch('game.combat.call_for_help'):
+                for now in range(1, 15):
+                    combat.advance(now)
+            self.assertFalse(Unit.objects.filter(pk=queen.pk).exists(), slug)
+            self.assertEqual(players.epitaph(token), f'Your last royal has been killed by {end}')
+            killer.delete()
+        plant = Plant.objects.filter(kind='bush').first()
+        queen = Unit.objects.create(**{**place, 'instance': plant.instance, 'room': None, 'x': plant.summit[0], 'y': plant.summit[1]}, grows_at=1)
+        wildlife.possess(2)
+        self.assertFalse(Unit.objects.filter(pk=queen.pk).exists())
+        self.assertIn('killed by the zombie fungus, Cordyceps.', players.epitaph(token))
+        queen = Unit.objects.create(**place)
+        economy.starve(Unit.objects.filter(pk=queen.pk), 1, 0)
+        players.keep(0)
+        end = 'Your colony is lost. Your last royal has been killed by famine.'
+        self.assertContains(self.client.get('/'), end)
+        answer = self.client.post('/api/login/', json.dumps({'token': token}), 'application/json')
+        self.assertEqual((answer.status_code, answer.json()['error']), (404, end))
+
     def test_who_stays_away_loses_the_colony(self):
         thieves = self.thieves()
         Player.objects.filter(pk=self.player.pk).update(token='dark')
@@ -3139,6 +3202,7 @@ class WorldTests(TestCase):
         self.assertEqual(Player.objects.exclude(token='').count(), 2)
         players.keep(late + 1)
         self.assertEqual(Player.objects.exclude(token='').count(), 0)
+        self.assertEqual({*Epitaph.objects.values_list('text', flat=True)}, {'Nobody has come to see it for 3 days.'})
         self.assertEqual([Player.objects.get(pk=pk).ai for pk in (self.player.pk, thieves.pk)], [True, False])   # an AI only knows dark ants
 
     def test_a_new_player_has_to_give_an_order(self):
@@ -3166,6 +3230,7 @@ class WorldTests(TestCase):
         self.assertEqual(babies.count(), 1)
         players.keep(slow.arrived_at + rules['order_within_seconds'] + 1)
         self.assertEqual([Player.objects.filter(pk=player.pk).exists() for player in (never, slow, quick)], [True, False, True])
+        self.assertIn('first order', Epitaph.objects.get(token=slow.token).text)
         self.assertFalse(Unit.objects.filter(type__slug__in=('thief_queen', 'thief_worker', 'small_baby_mealybug')).exists())
         players.keep(never.arrived_at + rules['enter_within_seconds'] + 1)
         self.assertEqual([Player.objects.filter(pk=player.pk).exists() for player in (never, quick)], [False, True])

@@ -9,7 +9,7 @@ from django.db.models import Q
 from . import economy, population
 from .geometry import room_at
 from .memory import memory
-from .models import QUEENS, Clock, Instance, Magic, Player, Room, Tunnel, Unit, UnitType
+from .models import QUEENS, Clock, Epitaph, Instance, Magic, Player, Room, Tunnel, Unit, UnitType
 from .params import PARAMS
 
 RULES = PARAMS['players']
@@ -39,8 +39,13 @@ def keep(now):
     for player in Player.objects.all():
         if player.trial_until and now > player.trial_until:
             Unit.objects.filter(Q(owner=player) | Q(carrier__owner=player)).delete()
+            Epitaph.objects.create(token=player.token, text='Your queen has waited too long for her first order, and left.')
             player.token, player.trial_until = '', None
         elif player.token and (not economy.royals(player) or now - player.seen_at > RULES['days_away'] * population.DAY):
+            if economy.royals(player):
+                Epitaph.objects.update_or_create(token=player.token, defaults={'text': f'Nobody has come to see it for {RULES["days_away"]} days.'})
+            else:   # unless something has killed it
+                Epitaph.objects.get_or_create(token=player.token, defaults={'text': 'Your last royal has fled the royal chamber.'})
             player.token, player.ai = '', not player.parasite
             player.save()
         if not player.token and not any(things.filter(owner=player).exists() for things in (Unit.objects, Room.objects, Tunnel.objects)):
@@ -58,6 +63,11 @@ def digest(token):
 
 def led_by(token):
     return Player.objects.filter(token=digest(token)).first() if token else None
+
+
+def epitaph(token):
+    """What ended the colony of a token, or an empty text."""
+    return Epitaph.objects.filter(token=digest(token)).values_list('text', flat=True).first() or ''
 
 
 @memory.undoable

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ant up!</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐜</text></svg>">
+  <link rel="icon" href="{% url 'doc' %}favicon.png">
   <link rel="stylesheet" href="{% static 'game/css/welcome.css' %}">
 </head>
 <body>
@@ -13,12 +13,12 @@
     <a href="{% url 'doc' %}" target="ants-wiki" title="Open the wiki" aria-label="Wiki"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7.4 3.2C5.7 1.9 3 1.6 0 2v11c3-.4 5.7-.1 7.4 1.2ZM8.6 3.2C10.3 1.9 13 1.6 16 2v11c-3-.4-5.7-.1-7.4 1.2Z"/></svg></a>
   </nav>
   <main id="choice">
-    <h1 id="name">Ant up!</h1>
+    <h1 id="name"><img src="{% url 'doc' %}logo.webp" alt="Ant up!" width="320" height="91"></h1>
     <form id="login">
       <input name="token" placeholder="Your token" aria-label="Your token" autocomplete="off" spellcheck="false" required>
       <button>Come back</button>
     </form>
-    <p id="news" role="status">{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. Either no royal was left, or nobody came to see it for {{ rules.days_away }} days, or its queen waited too long for her first order.{% endif %}</p>
+    <p id="news" role="status"{% if lost %} class="refused"{% endif %}>{% if player %}<a href="{% url 'exterior' %}">Your colony is waiting for you.</a> Choosing a species starts another one: keep your token to come back to this one.{% elif lost %}Your colony is lost. {{ lost }}{% endif %}</p>
     {% if turnstile %}<div class="cf-turnstile" data-sitekey="{{ turnstile }}" data-theme="dark" data-appearance="interaction-only"></div>{% endif %}
     <div id="species">
       <button value="dark" aria-label="Dark ant"><canvas></canvas></button>
