@@ -26,6 +26,7 @@
 - Rooms are inhabited: workers wander, the queen is in her chamber, brood in the rooms made for it, majors grind in the mill.
 - Speeds are those of the game.
 - Mouse gestures are shown by pictures of a mouse.
+- **The logo**: with its head at the top of the menu, where it leads back to the introduction, and in the README; without it as the title of the introduction and of the first screen of the game. Its size is written on the image itself: a browser may still hold the style sheet of the last version. Both are in `doc/`.
 - **Computer or phone**: the page of controls has two tabs. The first visit opens that of the device, and the choice holds for the whole wiki: whatever depends on it is written twice, in `on-computer` and `on-phone`.
 
 ## How it is built

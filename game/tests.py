@@ -3049,7 +3049,7 @@ class WorldTests(TestCase):
 
     def test_the_wiki_stands_alone(self):
         doc = settings.BASE_DIR / 'doc'
-        for page in doc.glob('*.*'):
+        for page in (page for page in doc.glob('*.*') if page.suffix != '.webp'):
             text = page.read_text()
             self.assertFalse(re.search(r'^import |^export |\bimport\(|\bfetch\(', text, re.M), page.name)
             for address in re.findall(r"""(?:href|src)=['"]([^'"#$]+)""", text):

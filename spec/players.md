@@ -15,7 +15,7 @@ Black, with the heads of the three species, seen from the front, in a pyramid: t
 
 - Pointing at a head shows a title, the idea of that life in a few lines, and two or three skills with their icons, under the pyramid. It never is a list of things to do.
 - **A species without any place left is grey**, and says why.
-- The name of the game is at the very top. At the bottom right, two icons open the source code on GitHub and the wiki, each in another tab: nobody loses a token that is being shown.
+- The logo is at the very top, without its head: three others are right below. At the bottom right, two icons open the source code on GitHub and the wiki, each in another tab: nobody loses a token that is being shown.
 - Above the heads, a token opens the colony that goes with it.
 - Whoever already has a colony in this browser finds a link to it, and is told when it was lost.
 

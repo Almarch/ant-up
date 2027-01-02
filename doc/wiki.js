@@ -8,7 +8,7 @@ const SECTIONS = {
   About: { license: 'License' },
 };
 const here = location.pathname.split('/').pop().replace('.html', '') || 'index';
-document.getElementById('menu').innerHTML = '<strong>Ant up! wiki</strong>' + Object.entries(SECTIONS).map(([section, pages]) =>
+document.getElementById('menu').innerHTML = '<a class="brand" href="index.html"><img src="logo_head.webp" alt="Ant up! wiki" width="160" height="115"></a>' + Object.entries(SECTIONS).map(([section, pages]) =>
   (section && `<h2>${section}</h2>`) + Object.entries(pages).map(([page, name]) =>
     `<a href="${page}.html"${page === here ? ' aria-current="page"' : ''}>${name}</a>`).join('')).join('');
 

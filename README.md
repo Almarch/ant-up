@@ -1,4 +1,4 @@
-# Ant up! 🐜
+<h1 align="center"><img src="doc/logo_head.webp" alt="Ant up!" width="420"></h1>
 
 An ant colony game played in the browser, served by Django: [ant-up.fr](https://ant-up.fr).
 
