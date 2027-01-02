@@ -11,7 +11,7 @@ screen, without their limits, which would be superfluous.
 | Each honeypot **hanging in the honeypot hall** | <b data-p="storage.sugar.honeypot">20</b> | – |
 | Small, medium, big granary | – | <b data-p="storage.protein.small">50</b>, <b data-p="storage.protein.medium">100</b>, <b data-p="storage.protein.big">150</b> |
 
-What does not fit is lost. Thief ants have [their own economy](factions.md#their-economy), ten times smaller.
+What does not fit is lost. Thief ants have [their own economy](factions.md#their-economy), four times smaller.
 
 ## Photosynthesis
 

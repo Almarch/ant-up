@@ -9,6 +9,7 @@ Rules that were changed or dropped along the way. What replaced them is in the o
 | Each map in its own browser tab | one tab, the view follows the selected ant | simpler to play |
 | One underground map | three floors, joined by stairs | rooms get a reason to be deep or shallow |
 | A hollow dug through a nest of thief ants made all that was linked to it collapse | only what is in its way goes, from 1/3 of a room on | one gallery razed a whole colony, and so did a mere sketch |
+| Thief ants lived on a tenth of what dark ants do | on a quarter | their hosts hardly noticed what was missing |
 | A slider set the share of the eggs of thief ants that are queens | one egg out of 200 laid in a royal chamber | as many queens as wished was far too strong |
 | A new game started in a ready-made anthill | one queen with a baby aphid, that has to found | the official starter pack |
 | The first room of the founder became a royal chamber | it stays a spider lair until ants convert it | dreadful, and a first goal |

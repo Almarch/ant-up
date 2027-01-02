@@ -40,7 +40,7 @@ It prints a token, to paste on the first screen. The queen lands when it is used
 | | Dark ant | Amazon | Thief ant |
 | --- | --- | --- | --- |
 | Who lands | a queen, a small baby aphid in her mandibles | a queen, alone | a queen, a small baby mealybug in her mandibles, <b data-p="thief.start_workers">2</b> workers |
-| Stores | <b data-p="start.sugar">100</b> sugars, <b data-p="start.protein">100</b> proteins | the same | <b data-p="thief.start_sugar">20</b> sugars, no protein |
+| Stores | <b data-p="start.sugar">100</b> sugars, <b data-p="start.protein">100</b> proteins | the same | <b data-p="thief.start_sugar">50</b> sugars, no protein |
 | Where | at random, <b data-p="players.gap">6000</b> px from any other colony if there is such a place, otherwise as far as possible; a bush within <b data-p="players.bush_within">2500</b> px | at random, anywhere | at random, anywhere |
 | Lairs | <b data-p="players.lairs">3</b> at least within <b data-p="players.lairs_within.1">4200</b> px, one of them empty: those that are missing are dug for her | those of the garden | those of the garden, and she can [dig](anthill.md#digging-from-the-garden) |
 

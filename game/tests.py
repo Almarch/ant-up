@@ -2115,7 +2115,7 @@ class WorldTests(TestCase):
 
     def test_a_granary_runs_dry(self):
         room, thief = self.room('granary'), Unit.objects.filter(type__slug='thief_worker').first()
-        Player.objects.filter(pk=self.player.pk).update(protein=.25)
+        Player.objects.filter(pk=self.player.pk).update(protein=.6)
         taken = []
         for _ in range(3):
             thief.room = Room.objects.get(pk=room.pk)
@@ -2124,6 +2124,16 @@ class WorldTests(TestCase):
             taken.append(Item.objects.filter(type__slug='crumb').count() - before)
             Item.objects.filter(type__slug='crumb').delete()
         self.assertEqual(taken, [1, 1, 0])
+
+    def test_thief_ants_take_four_crumbs_per_protein(self):
+        thief = Unit.objects.filter(type__slug='thief_worker').first()
+        carcass = Item.objects.create(type=ItemType.objects.get(slug='dead_spider'), instance=self.interior, x=0, y=0, rotation=0, proteins=1, whole=1)
+        left = []
+        for _ in range(4):
+            economy.carve(thief, carcass)
+            left.append(carcass.proteins)
+        self.assertEqual(left, [.75, .5, .25, 0])
+        self.assertFalse(Item.objects.filter(type__slug='dead_spider', proteins__lte=1).exists())
 
     def test_the_world_goes_on_without_any_page(self):
         with patch('game.world.time.sleep', side_effect=[None, None, KeyboardInterrupt]), patch('game.world.visit') as visit:
@@ -2654,7 +2664,7 @@ class WorldTests(TestCase):
         spot = ground(self.interior, True).snap((pantry.x + 40, pantry.y + 60))[0]
         world.order(thieves, ant.pk, 0, x=spot[0], y=spot[1], action='loot')
         now = self.live(0, lambda: Player.objects.get(pk=thieves.pk).protein)
-        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, .1)
+        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, .25)
         ant.refresh_from_db()
         # Brood next: the larva slows her down, and only counts once in the granary.
         larva = eggs.units.filter(type__slug='larva').first()
@@ -2666,8 +2676,8 @@ class WorldTests(TestCase):
         self.assertAlmostEqual(ant.speed, 48)
         self.assertEqual((ant.quest.kind, ant.quest.room), ('loot', eggs))
         self.live(now, lambda: not Unit.objects.filter(pk=larva.pk).exists())
-        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, 1.1)
-        self.assertEqual(economy.storage(thieves), (40, 20))
+        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, 2.75)
+        self.assertEqual(economy.storage(thieves), (100, 50))
         self.assertEqual(granary.owner, thieves)
         # Their own brood is not food, and nobody else has any use for it.
         egg = Unit.objects.filter(type__slug='thief_egg').first()
@@ -2749,11 +2759,11 @@ class WorldTests(TestCase):
         now = self.live(0, lambda: Unit.objects.get(pk=ant.pk).honeydew)
         ant.refresh_from_db()
         self.assertEqual((ant.quest.kind, ant.quest.room), ('honeydew', room))
-        # Ten drops make a tenth of sugar, once a queen has them.
+        # Ten drops make a quarter of sugar, once a queen has them.
         Player.objects.filter(pk=thieves.pk).update(sugar=0)
         Unit.objects.filter(pk=ant.pk).update(honeydew=10)
         self.live(now, lambda: Player.objects.get(pk=thieves.pk).sugar)
-        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).sugar, .1)
+        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).sugar, .25)
         # No aphids for them, no mealybugs for the others.
         aphid = Unit.objects.filter(type__slug='aphid').first()
         for player, slug, prey in ((thieves, 'thief_worker', aphid), (self.player, 'worker', bug)):
@@ -2922,7 +2932,7 @@ class WorldTests(TestCase):
         x, y = population.clearing(garden, 900, 0)   # room enough to dig
         player.units.update(x=x, y=y)
         queen = player.units.get(type__slug='thief_queen')
-        self.assertEqual((player.thief, player.sugar, player.units.count(), queen.cargo.type.slug), (True, 20, 3, 'small_baby_mealybug'))
+        self.assertEqual((player.thief, player.sugar, player.units.count(), queen.cargo.type.slug), (True, 50, 3, 'small_baby_mealybug'))
         self.assertTrue(queen.winged)
         layout = self.client.get('/interior/').context['layout']
         self.assertEqual({room['type'] for room in layout['rooms']},
@@ -2944,7 +2954,7 @@ class WorldTests(TestCase):
         Room.objects.filter(pk=room.pk).update(work=room.labour - 60)
         self.live(now, lambda: Room.objects.get(pk=room.pk).done)
         player.refresh_from_db()
-        self.assertEqual(economy.storage(player), (20, 20))
+        self.assertEqual(economy.storage(player), (50, 50))
 
     # ------------------------------------------------------------ wiki
 

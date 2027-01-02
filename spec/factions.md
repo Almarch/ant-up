@@ -114,20 +114,20 @@ An anthill like any other, with the same rooms under the same rules: only its an
 
 ### Their economy
 
-**The economy of the dark ants, divided by ten** (<b data-p="thief.economy">0.1</b>): what they eat, what an egg and a meal cost, what a drop is worth, what they take from a carcass. Stocks are shown with one decimal.
+**The economy of the dark ants, divided by four** (<b data-p="thief.economy">0.25</b>): what they eat, what an egg and a meal cost, what a drop is worth, what they take from a carcass. Stocks are shown with one decimal.
 
-- **Sugar**: <b data-p="honeydew.drops_per_ant">10</b> drops of a mealybug make 0.1 sugar, once given to a queen. Each queen holds <b data-p="storage.sugar.thief_queen">20</b>, and is born empty.
-- **Proteins**: each granary holds <b data-p="storage.protein.thief_granary">20</b>, queens hold none. **Without a granary, nothing can be stored, and no egg is laid.**
+- **Sugar**: <b data-p="honeydew.drops_per_ant">10</b> drops of a mealybug make <b data-p="thief.economy">0.25</b> sugar, once given to a queen. Each queen holds <b data-p="storage.sugar.thief_queen">50</b>, and is born empty.
+- **Proteins**: each granary holds <b data-p="storage.protein.thief_granary">50</b>, queens hold none. **Without a granary, nothing can be stored, and no egg is laid.**
 - **To each her own cattle**: thief ants neither collect from aphids nor carry them, and nobody else touches root mealybugs.
 
 | Loot, once in their granary | Proteins | Speed of the carrier |
 | --- | --- | --- |
-| Crumb | <b data-p="thief.loot.crumb.protein">0.1</b> | <b data-p="thief.loot.crumb.speed" data-as="%">100 %</b> |
-| Egg | <b data-p="thief.loot.egg.protein">0.3</b> | <b data-p="thief.loot.egg.speed" data-as="%">100 %</b> |
-| Larva | <b data-p="thief.loot.larva.protein">1</b> | <b data-p="thief.loot.larva.speed" data-as="%">80 %</b> |
-| Cocoon | <b data-p="thief.loot.cocoon.protein">2</b> | <b data-p="thief.loot.cocoon.speed" data-as="%">60 %</b> |
-| Egg, larva, pupa of other thief ants | <b data-p="thief.loot.thief_egg.protein">0.1</b>, <b data-p="thief.loot.thief_larva.protein">0.3</b>, <b data-p="thief.loot.thief_pupa.protein">0.5</b> | <b data-p="thief.loot.thief_egg.speed" data-as="%">100 %</b> |
-| Dead springtail | <b data-p="thief.loot.dead_springtail.protein">1</b> | <b data-p="thief.loot.dead_springtail.speed" data-as="%">80 %</b> |
+| Crumb | <b data-p="thief.loot.crumb.protein">0.25</b> | <b data-p="thief.loot.crumb.speed" data-as="%">100 %</b> |
+| Egg | <b data-p="thief.loot.egg.protein">0.75</b> | <b data-p="thief.loot.egg.speed" data-as="%">100 %</b> |
+| Larva | <b data-p="thief.loot.larva.protein">2.5</b> | <b data-p="thief.loot.larva.speed" data-as="%">80 %</b> |
+| Cocoon | <b data-p="thief.loot.cocoon.protein">5</b> | <b data-p="thief.loot.cocoon.speed" data-as="%">60 %</b> |
+| Egg, larva, pupa of other thief ants | <b data-p="thief.loot.thief_egg.protein">0.25</b>, <b data-p="thief.loot.thief_larva.protein">0.75</b>, <b data-p="thief.loot.thief_pupa.protein">1.25</b> | <b data-p="thief.loot.thief_egg.speed" data-as="%">100 %</b> |
+| Dead springtail | <b data-p="thief.loot.dead_springtail.protein">2.5</b> | <b data-p="thief.loot.dead_springtail.speed" data-as="%">80 %</b> |
 
 - **A crumb** is taken from the granary of another faction, whose stock goes down by as much. A crumb dropped anywhere but in their granary is lost.
   It looks like ant bread, fungus, or a bit of insect (rings, wing, wing case, leg), at random: it is the same everywhere else.
@@ -138,7 +138,7 @@ An anthill like any other, with the same rooms under the same rules: only its an
 
 ### How they start
 
-- **A queen with a small baby mealybug in her mandibles, and <b data-p="thief.start_workers">2</b> workers**, somewhere in the garden: see [Players](players.md#where-a-colony-starts). She has her wings, and is full: <b data-p="thief.start_sugar">20</b> sugars. No protein.
+- **A queen with a small baby mealybug in her mandibles, and <b data-p="thief.start_workers">2</b> workers**, somewhere in the garden: see [Players](players.md#where-a-colony-starts). She has her wings, and is full: <b data-p="thief.start_sugar">50</b> sugars. No protein.
 - The idea: find a colony, dig [stairs down](anthill.md#digging-from-the-garden) next to it, then **a granary first**, a mealybug room, and a gallery into its rooms.
 - The show room holds a colony of thief ants in the walls of the anthill. **No fog** shows it.
 

@@ -33,22 +33,22 @@
     "insects_in_plants": {"caterpillar": 5, "mantis": 3, "zombie_worker": 6}
   },
   "thief": {
-    "economy": 0.1,
+    "economy": 0.25,
     "photosynthesis_per_room": 100,
     "start_workers": 2,
-    "start_sugar": 20,
+    "start_sugar": 50,
     "max_clods": 30,
     "eggs_per_queen": 200,
     "noticed_by_ai": 0.1,
     "loot": {
-      "crumb": {"protein": 0.1, "speed": 1},
-      "egg": {"protein": 0.3, "speed": 1},
-      "larva": {"protein": 1, "speed": 0.8},
-      "cocoon": {"protein": 2, "speed": 0.6},
-      "dead_springtail": {"protein": 1, "speed": 0.8},
-      "thief_egg": {"protein": 0.1, "speed": 1},
-      "thief_larva": {"protein": 0.3, "speed": 1},
-      "thief_pupa": {"protein": 0.5, "speed": 1}
+      "crumb": {"protein": 0.25, "speed": 1},
+      "egg": {"protein": 0.75, "speed": 1},
+      "larva": {"protein": 2.5, "speed": 0.8},
+      "cocoon": {"protein": 5, "speed": 0.6},
+      "dead_springtail": {"protein": 2.5, "speed": 0.8},
+      "thief_egg": {"protein": 0.25, "speed": 1},
+      "thief_larva": {"protein": 0.75, "speed": 1},
+      "thief_pupa": {"protein": 1.25, "speed": 1}
     }
   },
   "ai": {
@@ -206,8 +206,8 @@
   },
   "storage": {
     "honeypots": {"tiny": 6, "small": 6, "medium": 9, "big": 12},
-    "sugar": {"honeypot": 20, "queen": 100, "thief_queen": 20},
-    "protein": {"small": 50, "medium": 100, "big": 150, "queen": 100, "thief_granary": 20}
+    "sugar": {"honeypot": 20, "queen": 100, "thief_queen": 50},
+    "protein": {"small": 50, "medium": 100, "big": 150, "queen": 100, "thief_granary": 50}
   },
   "food": {
     "hours_per_sugar_per_ant": 5

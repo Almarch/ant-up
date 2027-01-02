@@ -43,8 +43,8 @@ Egg, larva, cocoon, adult. All of them are units: they can be picked up, moved, 
 | Princess, prince | <b data-p="brood.larva_minutes.princess">110</b> min | 12 |
 | Amazon worker | <b data-p="brood.larva_minutes.amazon_worker">80</b> min | 9 |
 | Amazon princess, prince | <b data-p="brood.larva_minutes.amazon_princess">110</b> min | 12 |
-| Thief worker | <b data-p="brood.larva_minutes.thief_worker">50</b> min | 0.6 |
-| Thief queen | <b data-p="brood.larva_minutes.thief_queen">110</b> min | 1.2 |
+| Thief worker | <b data-p="brood.larva_minutes.thief_worker">50</b> min | 1.5 |
+| Thief queen | <b data-p="brood.larva_minutes.thief_queen">110</b> min | 3 |
 
 - **The nursery is for eggs and larvae, the hatchery for cocoons**: they grow up to twice as fast there, depending on the
   [floor](anthill.md#floors), for the same cost. A larva also eats faster. Elsewhere, brood grows at its normal pace.

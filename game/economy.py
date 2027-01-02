@@ -165,7 +165,7 @@ def die(unit, now, eaten=False):
 
 def carve(ant, carcass):
     """Take one protein away, or a crumb for a thief ant."""
-    carcass.proteins = round(carcass.proteins - ant.owner.portion, 1)
+    carcass.proteins = round(carcass.proteins - ant.owner.portion, 2)
     if carcass.proteins > 0:
         carcass.save()
     else:
