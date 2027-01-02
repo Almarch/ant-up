@@ -3034,7 +3034,7 @@ class WorldTests(TestCase):
         for name, text in pages.items():
             self.assertNotIn('<!--', text)   # what is not for players goes to spec/
             for target, anchor in re.findall(r'href="([\w.]*)(?:#([\w-]+))?"', text):
-                if not target.endswith('.css'):
+                if not target.endswith(('.css', '.png')):
                     self.assertIn(target or name, pages)
                     self.assertTrue(not anchor or f'id="{anchor}"' in pages[target or name], f'{name}: {target}#{anchor}')
 
@@ -3049,7 +3049,7 @@ class WorldTests(TestCase):
 
     def test_the_wiki_stands_alone(self):
         doc = settings.BASE_DIR / 'doc'
-        for page in (page for page in doc.glob('*.*') if page.suffix != '.webp'):
+        for page in (page for page in doc.glob('*.*') if page.suffix not in ('.webp', '.png')):
             text = page.read_text()
             self.assertFalse(re.search(r'^import |^export |\bimport\(|\bfetch\(', text, re.M), page.name)
             for address in re.findall(r"""(?:href|src)=['"]([^'"#$]+)""", text):
