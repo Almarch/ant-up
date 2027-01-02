@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from django.db.models import Q, Sum
 
 from . import building, collective, combat, economy, fog
+from ._engine import Eyes
 from .geometry import branch_curve, spot_in, stalactites
 from .memory import memory
 from .models import Branch, Exploration, Instance, Item, Laying, Plant, Player, Quest, Room, Tunnel, Unit
@@ -369,9 +370,9 @@ class Mind:
         harmful += preys.filter(Q(type__slug__in=PESTS, instance__in=[*self.herds]) | Q(type__slug__in=PESTS, room__in=rooms))
         game = []
         if self.own('granary') and self.player.protein < .9 * economy.storage(self.player)[1]:
-            eyes = fog.squares(fog.eyes(self.player, self.garden, self.now))
+            eyes = Eyes(fog.eyes(self.player, self.garden, self.now), fog.SIGHT)
             game = [prey for prey in preys.filter(Q(instance=self.garden) | Q(room__in=rooms)) if prey.room_id or
-                    self.far(*prey.position(self.now)) < RULES['hunting_ground'] and fog.in_sight(prey.position(self.now), eyes)]
+                    self.far(*prey.position(self.now)) < RULES['hunting_ground'] and eyes.see(prey.position(self.now))]
             game.sort(key=lambda prey: (prey.room_id is None, self.far(*prey.position(self.now))))
         hunted = {ant.target_unit_id for ant in self.ants if ant.action in combat.FIGHTING}
         harmful.sort(key=lambda prey: prey.room_id is None)

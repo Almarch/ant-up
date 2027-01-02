@@ -1,6 +1,7 @@
 import itertools
 import json
 import math
+import random
 import re
 import time
 from io import BytesIO, StringIO
@@ -14,7 +15,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.test import TestCase
 
-from . import ai, building, collective, combat, economy, fog, players, population, serializers, traffic, wildlife, world
+from . import _engine, ai, building, collective, combat, economy, fog, players, population, serializers, traffic, wildlife, world
 from .geometry import ROCK_MARGIN, Zone, branch_at, branch_curve, corridor, exterior_network, forget, ground, room_props, stalactites, tunnels_of
 from .management.commands.build_wiki import THEMES, wiki
 from .memory import memory
@@ -26,6 +27,28 @@ from .params import PARAMS
 
 
 class WorldTests(TestCase):
+    def test_the_engine_finds_the_same_as_a_plain_search(self):
+        draw = random.Random(3)
+        spots = [(draw.uniform(-500, 3000), draw.uniform(-500, 3000)) for _ in range(200)]
+        lines = [(i, i % 3 == 0, spots[i:i + 4]) for i in range(0, 120, 4)]
+        rooms = [(i, x, y, 150, 90) for i, (x, y) in enumerate(spots[120:150])]
+        floor, eyes = _engine.Floor(rooms, lines, 60), _engine.Eyes(spots[:20], 400)
+        discs = _engine.Discs([(spot, 50) for spot in spots[:50]])
+        for p in spots:
+            self.assertEqual(floor.room(p), next((i for i, x, y, rx, ry in rooms if math.hypot((p[0] - x) / rx, (p[1] - y) / ry) < 1), None))
+            for slight in (False, True):
+                self.assertEqual(floor.tunnel(p, slight), min((min(math.dist(p, q) for q in line), i) for i, tiny, line in lines if slight or not tiny)[1])
+            self.assertEqual(eyes.see(p), any(math.dist(p, eye) < 400 for eye in spots[:20]))
+            self.assertEqual(discs.hold(p), any(math.dist(p, spot) < 50 for spot in spots[:50]))
+            self.assertEqual([i for _, i in discs.within(p, 300)], [i for i in range(50) if math.dist(p, spots[i]) < 300])
+        pairs = {(i, j) for i, others in _engine.close_by(spots, [i % 2 for i in range(200)], 90) for j in others}
+        self.assertEqual(pairs, {(i, j) for j in range(200) for i in range(j) if (i % 2 or j % 2) and math.dist(spots[i], spots[j]) <= 90})
+        # What is explored stays so, and nothing is seen beyond the edges.
+        cells = _engine.explore(bytes([0, 0, 0, 1]), 10, 10, [(50, 50)], 200, 100)
+        self.assertEqual([i for i in range(100) if cells[i // 8] >> i % 8 & 1], [0, 1, 10, 11, 24])
+        with self.assertRaises(TypeError):
+            floor.room(None)
+
     @classmethod
     def setUpTestData(cls):
         call_command('seed_showroom', verbosity=0, stdout=open('/dev/null', 'w'))

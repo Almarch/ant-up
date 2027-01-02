@@ -4,6 +4,7 @@ import math
 import random
 from itertools import count
 
+from ._engine import Discs
 from .geometry import ground, room_at
 from .memory import memory
 from .models import Instance, Item, Leaf, Portal, Unit, cut
@@ -29,14 +30,12 @@ def free_spot(thing, slight=False):
         return here
     lying = [*Unit.objects.filter(instance=thing.instance, type__category='brood', carrier=None),
              *Item.objects.filter(instance=thing.instance, type__slug__in=(*PARAMS['mill'], 'soil'), carrier=None)]
-    others = [((other.x, other.y), sum(other.type.body + body) / 2) for other in lying if other != thing]
+    others = Discs([((other.x, other.y), sum(other.type.body + body) / 2) for other in lying if other != thing])
     room, ring = room_at(thing.instance, here), sum(body) / 2
-    reach = 11 * ring + 200
-    close = [(other, gap) for other, gap in others if math.dist(here, other) < reach + gap]
     for i in range(12):
         spots = [(here[0] + math.cos(a) * i * ring, here[1] + math.sin(a) * i * ring) for a in (k / (6 * i or 1) * math.tau for k in range(6 * i or 1))]
         for spot in (ground(thing.instance, slight).snap(spot)[0] for spot in spots):
-            if room_at(thing.instance, spot) == room and all(math.dist(spot, other) >= gap for other, gap in (close if math.dist(here, spot) < reach else others)):
+            if room_at(thing.instance, spot) == room and not others.hold(spot):
                 return spot
     return here
 

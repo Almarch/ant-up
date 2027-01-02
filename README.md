@@ -14,12 +14,12 @@ in an (hopefully) abandonned lair. Or play the other side: an amazon, or a thief
 
 ## Play alone, on your computer
 
-You need [conda](https://conda-forge.org/download/) and `make`. About ten simulated colonies share the garden with yours.
+You need [conda](https://conda-forge.org/download/), `make` and a C++ compiler: `sudo apt install build-essential` on Ubuntu or Debian, `xcode-select --install` on a Mac. About ten simulated colonies share the garden with yours.
 
 ```sh
 git clone https://github.com/almarch/ant-up.git && cd ant-up
 conda env create -f environment.yml   # once
-make run                              # or make run port=8001
+make run                              # or make run port=8001. The first time, it compiles the engine: a few seconds
 ```
 
 Then open http://localhost:8000, and choose a species.

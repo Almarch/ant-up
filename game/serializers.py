@@ -4,11 +4,12 @@ from base64 import b64encode
 
 from django.db.models import Count, F, Q
 
+from ._engine import Eyes
 from .building import choices, floor, heaps, place_at, remembered, sight, sketched, under_way, within
 from .collective import resting
 from .combat import FIGHTING, in_contact
 from .economy import heirless, in_royal_chamber, milled_seed, millers, own_brood, royals
-from .fog import explored, eyes, in_sight, lookouts, shape, squares
+from .fog import SIGHT, explored, eyes, lookouts, shape
 from .geometry import branch_curve, room_outline, room_props, rooms_of, stalactites, tunnel_curve, tunnels_of
 from .memory import memory
 from .moves import doors
@@ -226,13 +227,13 @@ def state(instance, player, now, known=None):
     fog = {}
     if instance.kind == Instance.Kind.EXTERIOR:
         seen, _ = Exploration.objects.get_or_create(player=player)
-        around = squares(eyes(player, instance, now))
+        around = Eyes(eyes(player, instance, now), SIGHT)
         fog = {'bushes': lookouts(player, instance), 'version': seen.version, 'lifted': player.sees_all}
         if known != seen.version:
             fog['cells'] = b64encode(seen.cells).decode()
         if not player.sees_all:
             # Things that lie on explored ground are remembered, those who move are only seen by an ant.
-            units = [u for u in units if u.owner_id == player.pk or u.carrier_id or in_sight(u.position(now), around)]
+            units = [u for u in units if u.owner_id == player.pk or u.carrier_id or around.see(u.position(now))]
             here = {u.pk for u in units}
             units = [u for u in units if not u.carrier_id or u.carrier_id in here]
             items = [i for i in items if (i.carrier_id in here if i.carrier_id else explored(seen, instance, i.x, i.y))]

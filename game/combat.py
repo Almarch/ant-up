@@ -5,6 +5,7 @@ import random
 from django.db.models import Q
 
 from . import building, collective, economy, wildlife
+from ._engine import Discs
 from .geometry import ground, project, room_at
 from .memory import memory
 from .models import DARK_WINGED, QUEENS, Instance, Item, Quest, Room, Unit
@@ -98,8 +99,10 @@ def look_out(now):
 def attack_nearest(unit, category, preys, now, room=None, sight=PARAMS['combat']['sight']):
     here, key = unit.position(now), (category, unit.instance_id)
     if key not in preys:
-        preys[key] = [(prey, prey.position(now)) for prey in Unit.objects.filter(type__category=category, instance=unit.instance_id, carrier=None)]
-    around = [(distance, prey.pk, prey, spot) for prey, spot in preys[key] for distance in [math.dist(here, spot)] if distance < sight]
+        found = [(prey, prey.position(now)) for prey in Unit.objects.filter(type__category=category, instance=unit.instance_id, carrier=None)]
+        preys[key] = found, Discs([(spot, 0) for _, spot in found])
+    found, spots = preys[key]
+    around = [(distance, prey.pk, prey, spot) for distance, i in spots.within(here, sight) for prey, spot in [found[i]]]
     seen = [spotted for spotted in around if not room or room_at(unit.instance, spotted[3]) == room]
     if seen:
         _, _, prey, _ = min(seen)

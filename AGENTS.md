@@ -30,7 +30,7 @@ drawing: a test checks it.
 
 - Every behaviour must respect the three golden rules of [the specifications](spec/README.md#the-three-golden-rules).
 - The server is authoritative: rules live in `game/world.py`, `game/economy.py`, `game/wildlife.py` and `game/collective.py`,
-  shapes and path finding in `game/geometry.py`. Numbers go to `params.json`, never in the code. The browser only draws and sends orders.
+  shapes and path finding in `game/geometry.py`, and what is computed for thousands of ants in `game/engine.cpp`, which knows no rule. Numbers go to `params.json`, never in the code. The browser only draws and sends orders.
 - The exterior and the interior share one coordinate system. Never move one end of an
   opening without the other.
 - After a change of the models, run `makemigrations game -n what_it_does` and commit the new file. Never touch the migrations that are already there: the online game keeps its world from one version to the next.

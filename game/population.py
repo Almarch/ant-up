@@ -7,6 +7,7 @@ from collections import defaultdict
 from django.db.models import Exists, F, OuterRef, Q
 
 from . import building, economy, fog, geometry
+from ._engine import Eyes
 from .geometry import branch_curve, ground, plant_network, quadratic, spot_in
 from .models import Antlion, Branch, Clock, Instance, Item, ItemType, Leaf, Plant, Player, Portal, Quest, Rock, Room, RoomType, Tunnel, Unit, UnitType
 from .params import PARAMS
@@ -65,7 +66,7 @@ def watching(instance, p, now):
         if player.sees_all or instance.kind == Instance.Kind.PLANT:
             return True
         if instance.kind == Instance.Kind.EXTERIOR:
-            if fog.in_sight(p, fog.squares(fog.eyes(player, instance, now))):
+            if Eyes(fog.eyes(player, instance, now), fog.SIGHT).see(p):
                 return True
         else:
             room, tunnel = building.place_at(instance, p)

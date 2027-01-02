@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models.query_utils import DeferredAttribute
 
+from . import _engine
 from .memory import Link, LinkField, Remembered, SingleLinkField, memory
 from .params import PARAMS
 
@@ -184,7 +185,7 @@ class ItemType(models.Model):
     def loot(self):
         return PARAMS['thief']['loot'].get(self.slug)
 
-    @property
+    @cached_property
     def body(self):
         """Half length and half width of a seed or a clod, None for the rest."""
         return PARAMS['building']['clod_body'] if self.slug == 'soil' else PARAMS['mill'].get(self.slug, {}).get('body')
@@ -488,16 +489,16 @@ class UnitType(models.Model):
         """What it is worth to thief ants, and how it slows them down. None for what they do not eat."""
         return PARAMS['thief']['loot'].get(self.slug.removeprefix('amazon_'))
 
-    @property
+    @cached_property
     def speed(self):
         return PARAMS['units'][self.slug]['speed']
 
-    @property
+    @cached_property
     def reach(self):
         """Distance from the centre of an ant to its mandibles."""
         return PARAMS['units'][self.slug]['reach']
 
-    @property
+    @cached_property
     def body(self):
         """Half length and half width."""
         return PARAMS['units'][self.slug]['body']
@@ -711,16 +712,7 @@ class Unit(Remembered):
         return max(0, self.wounds - (now - self.wounded_at) / 60 * PARAMS['combat']['healing_per_minute'])
 
     def position(self, now):
-        if self.arrives_at is None:
-            return self.x, self.y
-        left = max(0, now - self.departed_at) * self.path_speed
-        for (ax, ay), (bx, by) in zip(self.path, self.path[1:]):
-            length = math.dist((ax, ay), (bx, by))
-            if left < length:
-                k = left / length
-                return ax + (bx - ax) * k, ay + (by - ay) * k
-            left -= length
-        return tuple(self.path[-1])
+        return _engine.position(self, now)
 
     def follow(self, path, speed, now, destination=None, action='', target_unit=None, target_item=None,
                target_leaf=None, stays=False):

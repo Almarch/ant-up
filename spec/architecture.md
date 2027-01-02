@@ -5,7 +5,7 @@ A server that decides, a browser that draws, and nothing in between.
 ## Constraints
 
 - Python 3.13, Django 6.1, SQLite, in the `ants` conda environment (`environment.yml`).
-- No other dependency: vanilla ES modules and canvas 2D, no build step, no external request.
+- No other dependency but a C++ compiler, for [the engine](#the-engine): vanilla ES modules and canvas 2D, no build step for the page, no external request.
 - Up to 20 colonies in one world, each led by who holds its [token](players.md#tokens). The development server only listens on `localhost`.
 - Code, comments, docs and in-game text are in English.
 
@@ -25,7 +25,7 @@ browser tab ── GET  /api/instances/<id>/state/  (every 400 ms) ──► vie
 
 `world.skip` runs the same engine through some time at once, when `DEV_TOOLS` is on (`config/settings.py`): units at work (`BUSY`) act every second, the rest by longer steps (`clock.skip_step_seconds`). Steps of a minute for everybody were tried: collectors brought nothing back. The page asks for one minute at a time, as requests are answered one at a time.
 
-**All dates are in game time**, kept by the single `Clock` row. It stands still while the server is stopped, and runs `clock.speed` times faster than real time. On a desktop computer, a step costs about 0.1 s with twenty colonies of 100 ants, 0.2 to 0.35 s with twenty of 250, and 0.5 s (0.8 s at worst) with twenty of 500 or ten of 1000, AIs included. Each page that looks at the garden adds about 13 ms to every poll. `clock.speed` must leave time for all that.
+**All dates are in game time**, kept by the single `Clock` row. It stands still while the server is stopped, and runs `clock.speed` times faster than real time. On a desktop computer, a step costs about 0.08 s with twenty colonies of 100 ants, 0.15 to 0.25 s with twenty of 250, and 0.35 s (0.65 s at worst) with twenty of 500 or ten of 1000, AIs included. Each page that looks at the garden adds 6 to 9 ms to every poll. `clock.speed` must leave time for all that.
 
 **The world lives in memory** (`memory.py`). Units, items and quests are read once, then `Unit.objects.filter(...)` and the like are answered without SQL. The database is where they are saved: every `clock.save_every_seconds`, and when the server stops. A server that is killed loses that much.
 
@@ -37,11 +37,22 @@ browser tab ── GET  /api/instances/<id>/state/  (every 400 ms) ──► vie
 
 **Only what changed is sent.** A page gives its random number (`page`) and the number of the last answer it received (`got`). The server remembers what it sent last to each page, and answers with the units and items that differ (`units`, `items`) and those that left (`gone`), or with `now` alone when nothing happened. When an answer was lost, or the server has started again, the state is `whole`.
 
+### The engine
+
+`game/engine.cpp` computes what is asked for thousands of ants at each step: where they are, in which room or gallery, who is close to whom, who meets whom in a gallery, what a colony sees. Everything else stays in Python and in the ORM.
+
+- **It knows no rule and remembers nothing** from one step to the next: Python gives it units, rooms and lines, and reads its answers. There is a single truth, the world in memory.
+- **It gives exactly what plain Python would**, to the last bit: a change there must leave the same world from the same seed.
+- **`manage.py` compiles it** at each start if its source has changed (`build.py`): nothing to remember, for `make run` as for the tests. It only needs a C++ compiler, and no library. The result, `game/_engine.*`, is not committed.
+- The image of Docker is made in two stages: the compiler stays in the first one.
+- Worth moving there: a loop over many units, whole. Calling it once for each small thing gains little.
+
 ### Server (`game/`)
 
 | File | Role |
 | --- | --- |
 | `models.py` | the tables: see [Database](database.md) |
+| `engine.cpp` | the heavy computing, in C++: see [The engine](#the-engine). `build.py` compiles it |
 | `geometry.py` | shapes of rooms, galleries and branches; path finding |
 | `memory.py` | the world in memory, its saves, and the turns of the requests |
 | `world.py` | clock, orders, arrivals, portals |
