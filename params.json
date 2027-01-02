@@ -38,6 +38,7 @@
     "start_workers": 2,
     "start_sugar": 20,
     "max_clods": 30,
+    "eggs_per_queen": 200,
     "noticed_by_ai": 0.1,
     "loot": {
       "crumb": {"protein": 0.1, "speed": 1},

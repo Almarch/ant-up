@@ -743,7 +743,7 @@ function rubbleOf(plan) {
   return rubbles.get(plan.id);
 }
 
-/** Sketch in dotted lines, over the part that is already dug, with a heap of earth where ants work. */
+/** Sketch in dotted lines, over the part that is already dug, with a heap of earth where ants work. That of others is red, and lets the nest show through. */
 function drawPlan(plan) {
   ctx.save();
   const all = (things) => (plan.tiny ? things.map(grown) : things);
@@ -762,6 +762,7 @@ function drawPlan(plan) {
     ctx.clip('evenodd');
   }
   ctx.lineCap = ctx.lineJoin = 'round';
+  if (plan.foreign) ctx.globalAlpha = .35;
   if (!plan.clearing) {
     ctx.fillStyle = ctx.strokeStyle = '#6d4d33';
     ctx.lineWidth = 74;
@@ -774,7 +775,8 @@ function drawPlan(plan) {
       ctx.stroke();
     }
   }
-  ctx.strokeStyle = plan.filling ? 'rgba(255,170,120,.85)' : 'rgba(255,240,200,.8)';
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = plan.foreign ? 'rgba(255,106,77,.9)' : plan.filling ? 'rgba(255,170,120,.85)' : 'rgba(255,240,200,.8)';
   ctx.lineWidth = 3;
   ctx.setLineDash([4, 11]);
   ctx.beginPath();
@@ -806,8 +808,8 @@ function drawPlan(plan) {
 }
 
 /** Where the cross that gives up a site is, just below it. */
-function crossOf({ kind: form, name, x, y, ry, line, tiny }) {
-  if (name === 'Crossing') return null;   // it goes with its gallery
+function crossOf({ kind: form, name, x, y, ry, line, tiny, foreign }) {
+  if (foreign || name === 'Crossing') return null;   // it goes with its gallery
   const gap = 15 / camera.zoom;
   if (form === 'room') return [x, y + ry + gap];
   const i = Math.floor(line.length / 2);
@@ -891,7 +893,7 @@ function showLaying(unit) {
   const { minutes, majors } = queens.find((queen) => queen.queen === unit.id);
   paceSlider.value = minutes ? Math.log(minutes) / Math.log(layout.maxLayingMinutes) * 100 : 100;
   majorSlider.value = majors;
-  majorSlider.parentElement.hidden = isAmazon(unit);   // they have none
+  majorSlider.parentElement.hidden = isAmazon(unit) || isThief(unit);   // they have none
   lockMajors();
   showSliders();
 }
@@ -900,7 +902,7 @@ function showLaying(unit) {
 function lockMajors() {
   const queen = queens.find((one) => one.queen === selected);
   majorSlider.disabled = !queen?.royal || heirless;
-  laying.lastElementChild.textContent = heirless ? 'Not enough winged ants in the princely chamber: she lays nothing else.' : majorSlider.parentElement.hidden ? '' : `${layout.thief ? 'Queens' : 'Majors'}: only in the royal chamber.`;
+  laying.lastElementChild.textContent = heirless ? 'Not enough winged ants in the princely chamber: she lays nothing else.' : majorSlider.parentElement.hidden ? '' : 'Majors: only in the royal chamber.';
   for (const one of [laying, eggs]) one.classList.toggle('warning', heirless);
 }
 
@@ -916,10 +918,7 @@ function showSliders() {
   majorSlider.previousElementSibling.textContent = `${majorSlider.value} %`;
 }
 
-if (layout.thief) {
-  majorSlider.parentElement.firstChild.textContent = 'Queens ';
-  document.getElementById('winged').title = 'Queens';
-}
+if (layout.thief) document.getElementById('winged').title = 'Queens';
 laying.addEventListener('input', showSliders);
 paceSlider.addEventListener('change', () => post(units.get(selected), 'laying', { minutes: chosenPace() }));
 majorSlider.addEventListener('change', () => post(units.get(selected), 'laying', { majors: Number(majorSlider.value) }));
@@ -1163,7 +1162,7 @@ function nectarAt([x, y], ant) {
 
 /** Heap of earth under the point, where an ant can be put to work. */
 function heapAt([x, y]) {
-  for (const plan of plans) {
+  for (const plan of plans.filter((p) => !p.foreign)) {
     if (plan.cavity) {
       // The whole rubble can be clicked.
       const [cx, cy, rx, ry] = plan.cavity;
@@ -1209,7 +1208,7 @@ function preyAt([x, y], ant) {
   const heap = heapAt([x, y]);
   if (heap) return heap;
   if (best) return best;
-  const plan = plans.find((p) => (p.kind === 'room' ? Math.hypot((x - p.x) / p.rx, (y - p.y) / p.ry) < 1 : !roomAt([x, y]) && nearLine([x, y], p)));
+  const plan = plans.find((p) => !p.foreign && (p.kind === 'room' ? Math.hypot((x - p.x) / p.rx, (y - p.y) / p.ry) < 1 : !roomAt([x, y]) && nearLine([x, y], p)));
   if (plan) return { thing: plan, action: 'dig' };
   const granary = isThief(ant) && !ant.honeydew && kind === 'interior' && roomAt([x, y], 'granary');
   if (granary && !granary.mine) return { thing: { type: 'crumb', sx: x, sy: y }, action: 'loot' };

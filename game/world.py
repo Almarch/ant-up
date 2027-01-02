@@ -463,8 +463,8 @@ def set_laying(player, queen_id, now, **changes):
     if not queen:
         raise Refused('Only your queen lays eggs.')
     if 'majors' in changes:
-        if queen.type.amazon:
-            raise Refused('Amazons have no majors.')
+        if queen.type.amazon or queen.type.thief:
+            raise Refused('They have no majors.')
         if not economy.in_royal_chamber(queen):
             raise Refused('Majors are only chosen in the royal chamber.')
         if economy.heirless(player):

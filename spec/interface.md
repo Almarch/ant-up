@@ -101,7 +101,7 @@ Thief ants count sugar and proteins with one decimal. A stock turns red at zero;
 
 **Tools and sliders stay folded** until their button is pressed, one at a time. A tool chosen, or a click on the map, folds them again. The floors always show, but on [small screens](#fingers).
 
-**The queen's panel** opens with the egg: eggs, majors. It says in red when she is stuck: full room, or missing winged ants. See [Laying](colony.md#laying). Amazons have no slider for majors, and that of thief ants sets the share of queens.
+**The queen's panel** opens with the egg: eggs, majors. It says in red when she is stuck: full room, or missing winged ants. See [Laying](colony.md#laying). Amazons and thief ants have no slider for majors.
 
 ## Development tools
 

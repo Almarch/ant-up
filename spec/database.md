@@ -309,6 +309,7 @@ erDiagram
         FloatField minutes "or null"
         FloatField next_at
         PositiveSmallIntegerField majors
+        PositiveIntegerField eggs
     }
     Laying |o--|| Unit : queen
 ```

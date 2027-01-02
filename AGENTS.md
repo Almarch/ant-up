@@ -33,7 +33,7 @@ drawing: a test checks it.
   shapes and path finding in `game/geometry.py`. Numbers go to `params.json`, never in the code. The browser only draws and sends orders.
 - The exterior and the interior share one coordinate system. Never move one end of an
   opening without the other.
-- There is a single migration, `0001_initial.py`: after a change of the models, delete it and run `makemigrations game` again. Old games are not kept, `make reset` starts from an empty database.
+- After a change of the models, run `makemigrations game -n what_it_does` and commit the new file. Never touch the migrations that are already there: the online game keeps its world from one version to the next.
 - Read [the art direction](spec/art.md) before drawing.
 - Do not paste photographs into the game: draw.
 

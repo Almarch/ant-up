@@ -362,7 +362,12 @@ def lay(player, now):
         x, y = ground(queen.instance, queen.slight).snap((x + math.cos(a) * d, y + math.sin(a) * d))[0]
         player.protein = max(0, player.protein - cost)
         Unit.objects.filter(pk=queen.pk).update(winged=False)   # she tears her wings off
-        race, chosen = queen.type.race, in_royal_chamber(queen) and random.random() * 100 < laying.majors
+        race, royal = queen.type.race, in_royal_chamber(queen)
+        if queen.type.thief:
+            laying.eggs += royal
+            chosen = royal and laying.eggs % PARAMS['thief']['eggs_per_queen'] == 0
+        else:
+            chosen = royal and random.random() * 100 < laying.majors
         if lacks_winged(player):
             caste = random.choice(('princess', 'prince'))
         else:

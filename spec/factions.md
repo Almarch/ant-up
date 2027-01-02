@@ -79,7 +79,8 @@ An anthill like any other, with the same rooms under the same rules: only its an
 
 - **Three times smaller** than dark ants. At best, they beat a springtail. They leave no carcass.
 - **Two castes**: no major, no honeypot, no winged ant. **Every queen is born with wings**, and tears them off at her first egg; until then, she walks as fast as a worker. They can go out and climb like any ant, although they are not meant to.
-- **Several queens**, without any limit. Each lays at her own pace. In a royal chamber, a slider sets the **share of her eggs that are queens**, like that of majors. The crown of the status bar counts them.
+- **Several queens**, without any limit. Each lays at her own pace. **One egg out of <b data-p="thief.eggs_per_queen">200</b> is a queen**, the last of each <b data-p="thief.eggs_per_queen">200</b> that she lays in a royal chamber: no luck, no slider. What she lays elsewhere does not count, and does not
+  start the count again. Each queen has her own, that the player does not see. The crown of the status bar counts queens.
   Killing one gives no brood to anybody.
 - **No cocoon**: `thief_egg`, `thief_larva`, then `thief_pupa`, a naked pupa, cared for in the hatchery.
 
@@ -95,8 +96,12 @@ An anthill like any other, with the same rooms under the same rules: only its an
 - **They dig at the same pace as dark ants**: a clod takes as long, and their rooms as much work as small ones.
 - Their rooms: royal chamber, nursery, hatchery, granary, stairs, and the [mealybug room](anthill.md#rooms). No princely chamber, honeypot hall, fungus garden nor mill.
 - They may also use larger rooms that they find, a spider lair for example. Those follow the ordinary rules, and everybody sees them.
-- **Whoever digs over their nest destroys it**, without knowing beforehand: all the rooms and galleries linked to the one that was hit collapse. **Nobody dies**: the ants, the brood and the herd are laid bare in the new room or
-  gallery. This is the only way to get rid of them.
+- **Whoever digs over their nest destroys what is in the way**, without knowing beforehand, and nothing more: each room that is touched, as a whole, and the stretch of gallery that is crossed. Stairs go on both floors.
+  - **A new room** destroys all that it covers at once, when **1/3 of its rubble is cleared**, and not before: a site given up earlier does no harm. **A new gallery** destroys as it goes forward.
+  - **Nobody dies and nothing is lost**: ants, queens, brood, herd, loose pieces, all end up in the new gallery, or in the third of the new room that is clear. Only the stock of a granary that fits nowhere else is.
+  - **What is left of a cut gallery opens on the new hollow.** Thief ants walk through; the others still see nothing. One that touches nothing any more is a dead end.
+  - Thief ants do not destroy each other's nests. They see those that they have visited, may dig a gallery to them, and cannot build across.
+- **They see the building sites of their hosts**, once they have been in a room or a gallery that leads there: in red dotted lines, over their own nest. They can only watch, or move out.
 
 ### Discretion
 

@@ -764,6 +764,7 @@ class Laying(models.Model):
     minutes = models.FloatField(null=True)   # between two eggs, or None when she does not lay
     next_at = models.FloatField(default=0)
     majors = models.PositiveSmallIntegerField(default=0)   # percentage of the eggs
+    eggs = models.PositiveIntegerField(default=0)   # of a thief queen: how many she has laid in a royal chamber
 
 
 memory.remember(Unit, 'sha', 'type', 'instance', 'owner', 'room', 'carrier', 'target_unit', 'target_item', 'quest')
