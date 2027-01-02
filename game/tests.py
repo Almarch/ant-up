@@ -599,6 +599,14 @@ class WorldTests(TestCase):
         egg.refresh_from_db()
         self.assertEqual((egg.type.slug, egg.owner), ('amazon_worker', self.player))
 
+    def test_a_colony_without_any_room_moves_no_soil(self):
+        ant = self.ant('worker', self.interior)
+        ant.quest = Quest.objects.create(kind='soil')
+        Room.objects.filter(owner=self.player).update(owner=None)
+        self.assertFalse(collective.work(ant, 0))
+        economy.pick_up_new(ant, 'soil')
+        self.assertFalse(collective.work(ant, 0))
+
     def test_raids_are_an_example(self):
         cradle = Room.objects.get(type__slug='nursery', owner__amazon=True)
         Unit.objects.filter(owner=cradle.owner, type__category='ant').delete()

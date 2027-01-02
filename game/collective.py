@@ -165,7 +165,7 @@ def work(unit, now):
             clod = clods.filter(carrier=None).exclude(pk__in=claimed('target_item')).order_by('?').first()
             return bool(clod) and travel(unit, now, clod.instance, (clod.x, clod.y), Action.GRAB, clod)
         room = any_room(unit)
-        return travel(unit, now, room.instance, spot_in(room), Action.GATHER)
+        return bool(room) and travel(unit, now, room.instance, spot_in(room), Action.GATHER)
     if quest.kind in LOST:
         bit = nearest(unit, Item.objects.filter(**LOST[quest.kind], room__owner=unit.owner, carrier=None).exclude(pk__in=claimed('target_item')), now)
         if bit:
@@ -241,7 +241,8 @@ def nearest(unit, things, now):
 
 
 def any_room(unit):
-    return random.choice([room for room in own_rooms(unit) if not room.type.passage and not room.side_view])
+    rooms = [room for room in own_rooms(unit) if not room.type.passage and not room.side_view]
+    return random.choice(rooms) if rooms else None
 
 
 def prey_of(unit, cargo):
