@@ -8,7 +8,7 @@ from . import building, economy, wildlife
 from .geometry import ground, room_at, room_props, rooms_of, spot_in
 from .memory import memory
 from .models import QUEENS, WINGED, Instance, Item, Leaf, Portal, Quest, Room, Unit
-from .moves import cut, doors, length, travel, way_to
+from .moves import cut, length, openings, travel, way_to
 from .params import PARAMS
 
 Kind = Quest.Kind
@@ -16,7 +16,7 @@ Action = Unit.Action
 STORES = ('worker', 'honeypot', 'queen')   # who takes the honeydew of an ant: a worker only when it hangs, to become a honeypot
 CHAIN = ('queen', 'larva', 'honeypot')   # who a chain of trophallaxis goes through
 HOSTS = ('honeypot', *QUEENS)   # who can always be given honeydew
-AMAZON_WORK = (Kind.CARCASS, Kind.CHAIN)   # they only hunt, raid, and feed each other
+AMAZON_WORK = (Kind.CARCASS, Kind.CHAIN, Kind.LOOT)   # they only hunt, raid, and feed each other
 THIEF_WORK = (Kind.HONEYDEW, Kind.CARCASS, Kind.CHAIN, Kind.DIG, Kind.LOOT, Kind.CLODS)
 MILLING = 48   # distance between a major and the seed in its mandibles
 HOMES = {'insect_piece': 'granary', 'bread': 'granary', 'fungus': 'granary',
@@ -114,8 +114,7 @@ def nest_room(unit, slug):
 
 
 def own_rooms(unit):
-    floors = memory.kept('floors', Instance, lambda: list(Instance.objects.filter(kind=Instance.Kind.INTERIOR).order_by('-level')))
-    return [room for nest in floors for room in rooms_of(nest.pk)
+    return [room for nest in building.floors() for room in rooms_of(nest.pk)
             if room.done and room.owner_id == unit.owner_id]
 
 
@@ -174,12 +173,19 @@ def work(unit, now):
     return bool(heap) and travel(unit, now, *heap, Action.GATHER)
 
 
+def worth_stealing(unit, brood):
+    """Thief ants eat all but their own, and theirs is of no use to anybody else."""
+    return not brood.type.thief or unit.type.thief and brood.owner_id != unit.owner_id
+
+
 def plunder(unit, room, now):
-    """Go back to a room of others for some more: crumbs in a granary, brood anywhere else."""
-    if economy.plunderable(room, unit.owner):
+    """Go back to a room of others for some more: crumbs in a granary for thief ants, brood anywhere else."""
+    if not room or room.owner_id == unit.owner_id:   # taken over meanwhile
+        return False
+    if unit.type.thief and economy.plunderable(room, unit.owner):
         return travel(unit, now, room.instance, spot_in(room), Action.LOOT)
-    brood = room and nearest(unit, room.units.filter(type__category='brood', carrier=None).exclude(
-        owner=unit.owner, type__slug__startswith='thief_').exclude(pk__in=claimed('target_unit')), now)
+    brood = nearest(unit, [young for young in room.units.filter(type__category='brood', carrier=None).exclude(pk__in=claimed('target_unit'))
+                           if worth_stealing(unit, young)], now)
     return bool(brood) and travel(unit, now, room.instance, (brood.x, brood.y), Action.GRAB, brood)
 
 
@@ -246,8 +252,14 @@ def carry_home(unit, cargo, now):
     if prey_of(unit, cargo):
         granary = nest_room(unit, 'granary')
         return bool(granary) and travel(unit, now, granary.instance, spot_in(granary), Action.DROP)
+    if isinstance(cargo, Unit) and cargo.type.category == 'brood' and not unit.type.thief and unit.type.slug not in QUEENS and not unit.owner.ai:   # an AI sorts its brood itself
+        queen = nearest(unit, Unit.objects.filter(type__slug__in=QUEENS, owner=unit.owner, carrier=None), now)
+        if not queen:
+            return False
+        (x, y), a, d = queen.position(now), random.uniform(0, math.tau), queen.reach + unit.reach
+        return travel(unit, now, queen.instance, ground(queen.instance).snap((x + math.cos(a) * d, y + math.sin(a) * d))[0], Action.DROP)
     if not isinstance(cargo, Item):
-        return False   # brood and aphids go where the player says
+        return False   # aphids go where the player says
     if unit.quest and unit.quest.kind == Kind.TEND and cargo.type.slug == 'fungus':
         # Set back on the fungus, further round.
         garden = nest_room(unit, 'fungus_garden')
@@ -277,10 +289,10 @@ def carry_home(unit, cargo, now):
 
 def outside(unit, now):
     """A spot of the garden around the closest exit, where waste is left and earth taken."""
-    garden = Instance.objects.get(kind=Instance.Kind.EXTERIOR)
+    garden = building.floor(0)
     if unit.instance == garden:
         site = unit.quest and unit.quest.room
-        burrow = site if site and site.entrance else min(doors(garden, unit.slight).filter(target__kind=Instance.Kind.INTERIOR), default=unit, key=lambda p: math.dist((p.x, p.y), (unit.x, unit.y)))
+        burrow = site if site and site.entrance else min((door for door in openings(garden, unit.slight) if door.target.kind == Instance.Kind.INTERIOR), default=unit, key=lambda p: math.dist((p.x, p.y), (unit.x, unit.y)))
     else:
         crossed = way_to(unit, garden, None, now)
         if not crossed:
@@ -399,15 +411,20 @@ def meetings(now):
             groups.setdefault((ant.instance_id, ant.owner_id), []).append((ant, ant.position(now)))
     cell = max(rules['detour'], rules['detour_when_selected'])
     for group in groups.values():
-        busy, cells = set(), {}
-        for i, (_, p) in enumerate(group):
+        busy, cells, moving = set(), {}, {}
+        for i, (ant, p) in enumerate(group):
             cells.setdefault((p[0] // cell, p[1] // cell), []).append(i)
+            if ant.arrives_at is not None:
+                moving.setdefault((p[0] // cell, p[1] // cell), []).append(i)
         for i, (a, p) in enumerate(group):
+            if a.pk in busy:
+                continue
             column, row = p[0] // cell, p[1] // cell
-            around = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in cells.get((column + dx, row + dy), ()) if j > i]
+            others = moving if a.arrives_at is None else cells   # two that stand still do not meet
+            around = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in others.get((column + dx, row + dy), ()) if j > i and math.dist(p, group[j][1]) <= cell]
             for b, q in (group[j] for j in sorted(around)):
                 near = rules['detour_when_selected' if held(a, now) or held(b, now) else 'detour']
-                if (abs(p[0] - q[0]) > near or math.dist(p, q) > near or a.pk in busy or b.pk in busy
+                if (math.dist(p, q) > near or b.pk in busy
                         or a.arrives_at is None and b.arrives_at is None
                         or now - a.met.get(str(b.pk), -math.inf) < rules['same_pair_rest_seconds']):
                     continue
@@ -415,6 +432,7 @@ def meetings(now):
                 if path and length(path) <= near * 1.2:
                     meet(a, b, path, now)
                     busy |= {a.pk, b.pk}
+                    break
 
 
 def meet(a, b, path, now):

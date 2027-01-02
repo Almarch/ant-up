@@ -31,10 +31,12 @@ def free_spot(thing, slight=False):
              *Item.objects.filter(instance=thing.instance, type__slug__in=(*PARAMS['mill'], 'soil'), carrier=None)]
     others = [((other.x, other.y), sum(other.type.body + body) / 2) for other in lying if other != thing]
     room, ring = room_at(thing.instance, here), sum(body) / 2
+    reach = 11 * ring + 200
+    close = [(other, gap) for other, gap in others if math.dist(here, other) < reach + gap]
     for i in range(12):
         spots = [(here[0] + math.cos(a) * i * ring, here[1] + math.sin(a) * i * ring) for a in (k / (6 * i or 1) * math.tau for k in range(6 * i or 1))]
         for spot in (ground(thing.instance, slight).snap(spot)[0] for spot in spots):
-            if room_at(thing.instance, spot) == room and all(math.dist(spot, other) >= gap for other, gap in others):
+            if room_at(thing.instance, spot) == room and all(math.dist(spot, other) >= gap for other, gap in (close if math.dist(here, spot) < reach else others)):
                 return spot
     return here
 
@@ -57,29 +59,38 @@ def doors(instance, slight):
     return openings if slight else openings.filter(tiny=False)
 
 
+def openings(place, slight):
+    """The same as `doors`, kept at hand."""
+    return memory.kept(('doors', place.pk, bool(slight)), lambda: list(doors(place, slight).order_by('pk')), Portal)
+
+
 def way_to(unit, instance, spot, now):
     """Openings to cross toward a spot of another instance, or to anywhere there. None when there is no way."""
-    queue, seen, order = [(0, 0, unit.instance, unit.position(now), [])], set(), count(1)
+    queue, seen, order = [(0, 0, 0, unit.instance, unit.position(now), [], None)], set(), count(1)
     while queue:
-        distance, _, place, here, crossed = heapq.heappop(queue)
+        _, _, distance, place, here, crossed, portal = heapq.heappop(queue)
+        if portal:   # an opening known as the crow flies: the real way is only looked for when nothing else is closer
+            path = portal.pk not in seen and ground(place, unit.slight).route(here, (portal.x, portal.y))
+            if path:
+                seen.add(portal.pk)
+                walked = distance + length(path)
+                heapq.heappush(queue, (walked, next(order), walked, portal.target, (portal.target_x, portal.target_y), [*crossed, portal], None))
+            continue
         if here is None:
             return crossed
         if place == instance and (crossed or spot):
             path = ground(place, unit.slight).route(here, spot) if spot else [here]
             if path:
-                heapq.heappush(queue, (distance + length(path), next(order), place, None, crossed))
+                walked = distance + length(path)
+                heapq.heappush(queue, (walked, next(order), walked, place, None, crossed, None))
                 continue
-        for portal in memory.kept(('doors', place.pk, bool(unit.slight)), Portal, lambda: list(doors(place, unit.slight).order_by('pk'))):
+        for portal in openings(place, unit.slight):
             # Bushes and burrows open on the garden, where every place is linked.
             if portal.pk in seen or portal.target.kind == Instance.Kind.PLANT and portal.target != instance:
                 continue
             if place.kind == Instance.Kind.EXTERIOR and portal.target.kind == Instance.Kind.INTERIOR != instance.kind:
                 continue   # nothing to look for underground
-            path = ground(place, unit.slight).route(here, (portal.x, portal.y))
-            if path:
-                seen.add(portal.pk)
-                heapq.heappush(queue, (distance + length(path), next(order), portal.target,
-                                       (portal.target_x, portal.target_y), [*crossed, portal]))
+            heapq.heappush(queue, (distance + math.dist(here, (portal.x, portal.y)), next(order), distance, place, here, crossed, portal))
     return None
 
 

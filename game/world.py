@@ -267,6 +267,8 @@ def put_down(unit, now):
     cargo.save()
     if cargo.type.category == 'aphid':
         economy.settle_aphid(cargo, branch_at(unit.instance, (cargo.x, cargo.y)), now)
+    elif unit.quest and unit.quest.kind == Quest.Kind.LOOT:
+        collective.delivered(unit, now)
 
 
 # ---------------------------------------------------------------- orders
@@ -441,7 +443,7 @@ def example(unit, action, target):
         return Quest.objects.create(kind='seeds', instance=unit.instance, x=target.x, y=target.y)
     if isinstance(target, Item) and target.type.slug == 'soil':
         return Quest.objects.create(kind='clods', instance=unit.instance, x=target.x, y=target.y)
-    if action == Action.GRAB and target.room and target.room.owner_id != unit.owner_id and isinstance(target, Unit) and collective.prey_of(unit, target):
+    if action == Action.GRAB and target.room and target.room.owner_id != unit.owner_id and isinstance(target, Unit) and target.type.category == 'brood' and collective.worth_stealing(unit, target):
         return Quest.objects.get_or_create(kind='loot', instance=unit.instance, room=target.room)[0]
 
 

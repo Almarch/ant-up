@@ -1,11 +1,13 @@
 """Digging the anthill and filling it in: sketches, sites, and what the colony sees underground. See spec/anthill.md."""
 import math
 import random
+from copy import copy
 
 from django.db.models import Q
 
 from . import economy, geometry
 from .geometry import CELL, ground, project, room_at, rooms_of, tunnel_curve, tunnels_near, tunnels_of
+from .memory import memory
 from .models import DEEPEST, GALLERY, QUEENS, TINY, Exploration, Instance, Item, ItemType, Portal, Quest, Room, RoomType, Tunnel, Unit
 from .moves import doors
 from .params import PARAMS
@@ -24,7 +26,12 @@ class Impossible(Exception):
 
 def floor(level):
     """The garden, or a floor of the anthill."""
-    return Instance.objects.exclude(kind=Instance.Kind.PLANT).get(level=level)
+    return memory.kept(('floor', level), lambda: Instance.objects.exclude(kind=Instance.Kind.PLANT).get(level=level), Instance)
+
+
+def floors():
+    """Those of the anthill, from the top."""
+    return memory.kept('floors', lambda: list(Instance.objects.filter(kind=Instance.Kind.INTERIOR).order_by('-level')), Instance)
 
 
 def choices(player):
@@ -47,8 +54,7 @@ def distance_to_line(p, line):
 
 def all_tunnels(instance, tiny=True):
     """Galleries of a floor, with or without those of thief ants, that nobody else knows of."""
-    tunnels = Tunnel.objects.filter(room_a__instance=instance).select_related('room_a__type', 'room_b__type')
-    return list(tunnels if tiny else tunnels.filter(tiny=False))
+    return [tunnel for tunnel in geometry.all_tunnels(instance.pk) if tiny or not tunnel.tiny]
 
 
 def within(room, p, margin=0):
@@ -57,7 +63,8 @@ def within(room, p, margin=0):
 
 def all_rooms(instance, tiny=True):
     """Rooms of a floor, and stairs planned above and below that will open there, with or without those of thief ants."""
-    return [room for room in [*instance.rooms.select_related('type', 'owner'), *shafts(instance)] if tiny or not room.tiny]
+    planned = memory.kept(('shafts', instance.pk), lambda: [*shafts(instance)], Room)
+    return [room for room in (*geometry.all_rooms(instance.pk), *planned) if tiny or not room.tiny]
 
 
 def shafts(instance):
@@ -221,8 +228,9 @@ def sketch_tunnel(player, instance, path, now):
         near = [(lambda p, room=thing: within(room, p, 110 * room.half / GALLERY)) if cut is None else (lambda p, spot=spot, half=thing.half: math.dist(p, spot) < 130 * half / GALLERY)
                 for (thing, cut), spot in zip(ends, spots)
                 if (thing.pk in (tunnel.room_a_id, tunnel.room_b_id) if cut is None else thing == tunnel)]
-        curve = tunnel_curve(tunnel)
-        if any(distance_to_line(p, curve) < tunnel.half + 15 and not any(shared(p) for shared in near) for p in line):
+        curve, reach = tunnel_curve(tunnel), tunnel.half + 15
+        (left, right), (top, bottom) = [(min(values) - reach, max(values) + reach) for values in zip(*curve)]
+        if any(left < p[0] < right and top < p[1] < bottom and distance_to_line(p, curve) < reach and not any(shared(p) for shared in near) for p in line):
             raise Impossible('A gallery stands in the way.')
     room_a, room_b = [thing if cut is None else split(thing, cut) for thing, cut in ends]
     if not room_b.pk:
@@ -537,7 +545,8 @@ def aims(site, p=None):
 
 def site_of(quest):
     """What is left to do, or None."""
-    quest.refresh_from_db(fields=('room', 'tunnel', 'far'))   # it may have moved on, or be gone
+    if memory.find(Quest, quest.pk) is not quest:
+        quest.refresh_from_db(fields=('room', 'tunnel', 'far'))   # it may have moved on, or be gone
     site = quest.room or quest.tunnel
     return site if site and unfinished(site) and not filled(site) else None
 
@@ -547,6 +556,7 @@ def heaps(site):
     if not within_reach(site):
         return []
     if site.filling and site.done:
+        site = copy(site)
         begin_filling(site)
     if isinstance(site, Room) and site.type.passage:
         return [(False, (site.x, site.y), 0)]

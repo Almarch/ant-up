@@ -66,7 +66,7 @@ def look_out(now):
     """An anthill attacks its intruders, the spider any ant in its lair, the mantis any ant of its plant, a hungry ladybird any aphid of its plant. Amazons and their slaves kill the winged ants born of stolen brood."""
     before = dict(visits)
     visits.clear()   # those who left take their chance again next time
-    owners = memory.kept('owners', Room, lambda: dict(Room.objects.values_list('pk', 'owner')))
+    owners = memory.kept('owners', lambda: dict(Room.objects.values_list('pk', 'owner')), Room)
     for intruder in Unit.objects.filter(instance__kind='interior', type__category__in=('ant', 'spider', 'insect'), carrier=None).exclude(
             type__slug__in=wildlife.TOLERATED):
         if intruder.room_id and owners[intruder.room_id] in (None, intruder.owner_id):
@@ -86,24 +86,23 @@ def look_out(now):
         if heir.owner.amazon:
             call_for_help(heir.owner, heir, now)
     calm_units = Unit.objects.exclude(action__in=FIGHTING).select_related('type', 'instance', 'room')
+    preys = {}   # (category, instance) -> where they are: several hunters look at the same ones
     for spider in calm_units.filter(type__slug='spider', room__isnull=False):
-        attack_nearest(spider, calm_or_not('ant', spider), now, spider.room, math.inf)
+        attack_nearest(spider, 'ant', preys, now, spider.room, 2 * spider.room.rx + 60)   # its whole room
     for mantis in calm_units.filter(type__slug='mantis'):
-        attack_nearest(mantis, calm_or_not('ant', mantis), now, sight=wildlife.WILD['mantis']['sight'])
+        attack_nearest(mantis, 'ant', preys, now, sight=wildlife.WILD['mantis']['sight'])
     for ladybird in calm_units.filter(type__slug__in=wildlife.HUNTERS, instance__kind='plant', fed_until__lte=now, flies=False):
-        attack_nearest(ladybird, calm_or_not('aphid', ladybird), now)
+        attack_nearest(ladybird, 'aphid', preys, now)
 
 
-def calm_or_not(category, watcher):
-    return Unit.objects.filter(type__category=category, instance=watcher.instance_id, carrier=None)
-
-
-def attack_nearest(unit, preys, now, room=None, sight=PARAMS['combat']['sight']):
-    here = unit.position(now)
-    around = [(distance, prey.pk, prey) for prey in preys for distance in [math.dist(here, prey.position(now))] if distance < sight]
-    seen = [spotted for spotted in around if not room or room_at(unit.instance, spotted[2].position(now)) == room]
+def attack_nearest(unit, category, preys, now, room=None, sight=PARAMS['combat']['sight']):
+    here, key = unit.position(now), (category, unit.instance_id)
+    if key not in preys:
+        preys[key] = [(prey, prey.position(now)) for prey in Unit.objects.filter(type__category=category, instance=unit.instance_id, carrier=None)]
+    around = [(distance, prey.pk, prey, spot) for prey, spot in preys[key] for distance in [math.dist(here, spot)] if distance < sight]
+    seen = [spotted for spotted in around if not room or room_at(unit.instance, spotted[3]) == room]
     if seen:
-        _, _, prey = min(seen)
+        _, _, prey, _ = min(seen)
         engage(unit, prey, now)
         unit.save()
 

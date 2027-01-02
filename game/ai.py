@@ -89,7 +89,7 @@ class Mind:
     def bushes(self):
         """Those it has seen around its home, the closest first, without the deadly ones."""
         deadly = {*Unit.objects.filter(type__slug__in=('mantis', 'zombie_worker')).values_list('instance', flat=True)}
-        return sorted((bush for bush in Plant.objects.filter(kind='bush').select_related('instance')
+        return sorted((bush for bush in memory.kept('bushes', lambda: [*Plant.objects.filter(kind='bush').select_related('instance')], Plant, Instance)
                        if bush.instance_id not in deadly and self.far(bush.x, bush.y) < RULES['territory'] and self.knows(bush.x, bush.y)),
                       key=lambda bush: self.far(bush.x, bush.y))
 
@@ -111,11 +111,16 @@ class Mind:
 
     def pick(self, instance, spot, slugs=('worker', 'major'), anyone=False):
         """The closest ant that it can lead: one without any real work, unless anyone will do."""
-        level = lambda ant: abs(ant.instance.level - instance.level) if ant.instance_id != instance.pk else -1
-        ready = [ant for ant in self.ants if ant.type.slug in slugs and ant.pk not in self.errands and not ant.hangs and not ant.sick
-                 and ant.action in ('', Action.SIP) and not ant.pending and not ant.cargo
-                 and (anyone or not ant.quest or ant.quest.neutral)]
-        return min(ready, key=lambda ant: (level(ant), math.dist(ant.position(self.now), spot)), default=None)
+        ready = [ant for ant in self.ants if ant.action in ('', Action.SIP) and not ant.pending and not ant.hangs and ant.type.slug in slugs and ant.id not in self.errands
+                 and (anyone or not ant.quest_id or ant.quest.neutral) and not ant.sick]
+        depths = {ant.instance_id: ant for ant in ready}
+        depths = {pk: abs(ant.instance.level - instance.level) if pk != instance.pk else -1 for pk, ant in depths.items()}
+        levels = [depths[ant.instance_id] for ant in ready]
+        for least in sorted({*levels}):   # only as many as it takes: this is asked for each ant it leads
+            near = [ant for ant, far in zip(ready, levels) if far == least and not ant.cargo]
+            if near:
+                return min(near, key=lambda ant: math.dist(ant.position(self.now), spot))
+        return None
 
     def loads(self):
         """The ants that wait with brood or an aphid in their mandibles, and what it is."""
@@ -364,7 +369,7 @@ class Mind:
         harmful += preys.filter(Q(type__slug__in=PESTS, instance__in=[*self.herds]) | Q(type__slug__in=PESTS, room__in=rooms))
         game = []
         if self.own('granary') and self.player.protein < .9 * economy.storage(self.player)[1]:
-            eyes = fog.eyes(self.player, self.garden, self.now)
+            eyes = fog.squares(fog.eyes(self.player, self.garden, self.now))
             game = [prey for prey in preys.filter(Q(instance=self.garden) | Q(room__in=rooms)) if prey.room_id or
                     self.far(*prey.position(self.now)) < RULES['hunting_ground'] and fog.in_sight(prey.position(self.now), eyes)]
             game.sort(key=lambda prey: (prey.room_id is None, self.far(*prey.position(self.now))))

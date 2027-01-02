@@ -17,6 +17,7 @@ from django.core.exceptions import EmptyResultSet
 from django.db import connection, models, transaction
 from django.db.models import Q
 from django.db.models.fields.related_descriptors import ForwardManyToOneDescriptor
+from django.db.models.query_utils import DeferredAttribute
 
 TURN, waiting = threading.Condition(), deque()   # one request at a time, in the order they came
 CHECK = bool(os.environ.get('ANTS_CHECK'))   # compare each answer with that of the database
@@ -24,6 +25,7 @@ LOOKUPS = {
     'exact': '==', 'lt': '<', 'lte': '<=', 'gt': '>', 'gte': '>=',
 }
 WRITES = re.compile(r'(?:UPDATE|INSERT INTO|INSERT OR IGNORE INTO|DELETE FROM) "(\w+)"')
+ONE = re.compile(r'UPDATE "(\w+)" SET .* WHERE "\w+"\."id" = %s$', re.S)
 DETACH = re.compile(r'UPDATE "\w+" SET "(\w+)" = (?:NULL|%s) WHERE "\w+"."id" IN \(')
 ANYHOW = random.SystemRandom()
 
@@ -164,7 +166,8 @@ class Memory:
 
     def first(self, model, name, pk):
         """A row that points to another one."""
-        return next(iter(self.of(model).index[f'{name}_id'].get(pk, {}).values()), None)
+        rows = self.of(model).index[name + '_id'].get(pk)
+        return next(iter(rows.values())) if rows else None
 
     def flush(self):
         """Write what has changed."""
@@ -241,6 +244,10 @@ class Memory:
         if written:
             table = written[1]
             self.versions[table] = self.versions.get(table, 0) + 1
+            if not many and ONE.match(sql):
+                self.pools.get(table, {}).pop(params[-1], None)
+            elif not sql.startswith('INSERT'):
+                self.pools.pop(table, None)
             self.news += 1
             store = next((store for store in mine or () if store.table == table), None)
             if store and (detached := DETACH.match(sql)) and (len(params) == sql.count('%s')):
@@ -257,15 +264,14 @@ class Memory:
     # ---------------------------------------------------------------- what the others are linked to
 
     def find(self, model, pk):
-        """The object of a foreign key. Those of the other tables are kept as long as their table does not change."""
+        """The object of a foreign key. Those of the other tables are kept as long as nobody writes them."""
         if model in self.stores:
             return self.of(model).rows.get(pk)
-        version, pool = self.pools.get(model, (None, None))
-        if pool is None or version != self.versions.get(model._meta.db_table):
-            pool = {}
-            self.pools[model] = self.versions.get(model._meta.db_table), pool
+        pool = self.pools.setdefault(model._meta.db_table, {})
         if pk not in pool:
-            pool[pk] = models.QuerySet(model).filter(pk=pk).first()
+            if (row := models.QuerySet(model).filter(pk=pk).first()) is None:
+                return None
+            pool[pk] = row
         return pool[pk]
 
     def those(self, model, path, value):
@@ -284,9 +290,9 @@ class Memory:
             answer = self.answers[key] = {*found}, [(table, self.versions.get(table)) for table in tables]
         return answer[0]
 
-    def kept(self, key, model, make):
-        """Something worked out from the rows of another table, as long as it does not change."""
-        version = self.versions.get(model._meta.db_table)
+    def kept(self, key, make, *models):
+        """Something worked out from the rows of other tables, as long as they do not change."""
+        version = [self.versions.get(model._meta.db_table) for model in models]
         answer = self.answers.get(key)
         if not answer or answer[1] != version:
             answer = self.answers[key] = make(), version
@@ -369,9 +375,11 @@ def picker(tests, count):
     return eval(f'lambda rows, {", ".join(f"v{i}" for i in range(count))}: [r for r in rows if {tests}]')
 
 
-def follow(path):
+def follow(model, path):
     """Value at the end of a path such as `quest__far`, an id when it is a link."""
     *links, last = path.split('__')
+    if not links and last != 'pk':
+        return operator.attrgetter(model._meta.get_field(last).attname)
 
     def value(row):
         for link in links:
@@ -505,7 +513,7 @@ class Live(models.QuerySet):
                 rows.sort(key=lambda row: ((v := value(row)) is not None, v), reverse=key[0] == '-')
         if shape:
             name, paths, flat = shape
-            ways = [follow(path) for path in paths]
+            ways = [follow(self.model, path) for path in paths]
             rows = [ways[0](row) for row in rows] if flat else [
                 tuple(way(row) for way in ways) for row in rows] if name == 'values_list' else [
                 {path: way(row) for path, way in zip(paths, ways)} for row in rows]
@@ -568,9 +576,14 @@ class Remembered(models.Model):
 
     objects = models.Manager.from_queryset(Live)()
     stamp, shown = 0, None   # number of changes, and what the pages were last told of it
+    pk = property(operator.attrgetter('id'), models.Model._set_pk_val)   # the same as in Django, without the detours
+    __hash__ = models.Model.__hash__
 
     class Meta:
         abstract = True
+
+    def __eq__(self, other):
+        return self is other or super().__eq__(other)
 
     def save(self, *args, **kwargs):
         memory.save(self)
@@ -587,18 +600,23 @@ class Remembered(models.Model):
 class Link(ForwardManyToOneDescriptor):
     """A foreign key that goes through the memory."""
 
+    def __init__(self, field):
+        super().__init__(field)
+        self.attname = field.attname
+
     def __get__(self, instance, cls=None):
         if instance is None:
             return self
-        pk = getattr(instance, self.field.attname)
+        pk = getattr(instance, self.attname)
         return None if pk is None else memory.find(self.field.related_model, pk)
 
     def __set__(self, instance, value):
-        setattr(instance, self.field.attname, None if value is None else value.pk)
+        setattr(instance, self.attname, None if value is None else value.pk)
 
 
 class LinkField(models.ForeignKey):
     forward_related_accessor_class = Link
+    descriptor_class = DeferredAttribute   # a plain attribute: there is no cached object to keep in step with the id
 
     def deconstruct(self):
         name, _, args, kwargs = super().deconstruct()
@@ -607,6 +625,7 @@ class LinkField(models.ForeignKey):
 
 class SingleLinkField(models.OneToOneField):
     forward_related_accessor_class = Link
+    descriptor_class = DeferredAttribute
 
     def deconstruct(self):
         name, _, args, kwargs = super().deconstruct()

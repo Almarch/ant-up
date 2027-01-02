@@ -4,7 +4,7 @@ const SECTIONS = {
   'How to play': { controls: 'Controls', intelligence: 'Collective intelligence', combat: 'Combat' },
   'Ant species': { 'dark-ant': 'Dark ant', 'amazon-ant': 'Amazon ant', 'thief-ant': 'Thief ant' },
   'Your nest': { economy: 'Economy', anthill: 'Anthill' },
-  Nature: { creatures: 'Creatures', plants: 'Plants', fungus: 'Fungus' },
+  Nature: { creatures: 'Creatures', plants: 'Plants', fungus: 'Fungi' },
   About: { license: 'License' },
 };
 const here = location.pathname.split('/').pop().replace('.html', '') || 'index';

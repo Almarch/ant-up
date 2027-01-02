@@ -3,6 +3,7 @@
 A major has the right of way. Whatever comes the other way goes back to the room behind it, and waits there until she is out.
 """
 import math
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 
 from . import building, collective, combat
@@ -76,15 +77,17 @@ def regulate(now):
         crowd = [walkers[i].enter(tunnel) for i in sorted(inside[tunnel.pk]) if tunnel.pk in walkers[i].crosses]
         drivers = [walker for walker in crowd if walker.major]
         # Majors settle it between them first, then again as long as somebody has to stop or turn back.
+        places = sorted(major.here for major in drivers)
         for _ in range(3):
-            if not any([settle(tunnel, major, other, drivers, inside, now) for major in drivers for other in sorted(crowd, key=lambda w: not w.major)]):
+            if not any([settle(tunnel, major, other, drivers, places, inside, now) for major in drivers for other in sorted(crowd, key=lambda w: not w.major)]):
                 break
 
 
-def settle(tunnel, major, other, drivers, inside, now):
-    """Look at two units of a gallery. Whether the way of one of them has changed."""
-    if other is major or other.major and other.unit.pk < major.unit.pk or any(
-            min(major.here, other.here) < third.here < max(major.here, other.here) for third in drivers):
+def settle(tunnel, major, other, drivers, places, inside, now):
+    """Look at two units of a gallery. Whether the way of one of them has changed. `places`: where the majors are, in order."""
+    if other is major or other.major and other.unit.pk < major.unit.pk:
+        return False
+    if bisect_right(places, min(major.here, other.here)) < bisect_left(places, max(major.here, other.here)):   # there is one in between
         return False
     changed = give_way(tunnel, major, other, drivers, now)
     for walker in changed:
@@ -92,6 +95,7 @@ def settle(tunnel, major, other, drivers, inside, now):
         walker.enter(tunnel)
         for pk in walker.crosses:
             inside[pk].add(walker.rank)
+    places[:] = sorted(major.here for major in drivers)
     return bool(changed)
 
 

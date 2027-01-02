@@ -16,6 +16,7 @@ What an ant was ordered to do becomes its quest. **While selected, it only obeys
 | Send a major to grind a seed | that seed, then the others of the mill; it waits there for more | one seed ground |
 | Carve a dead insect, or kill it | **that insect** | one protein to the granary |
 | Steal from a granary, or brood (thief ants) | **that room** of another colony | one crumb, or one brood, to their granary |
+| Take brood (dark ants, amazons) | **that room** of another colony | one brood, next to their queen |
 | Dig a sketch | **that sketch**, and what it needs | one clod outside |
 
 - **The site is the limit** (rule 1): an ant never looks for another plant, branch or place by itself. When nothing is left there, it becomes idle.
@@ -48,7 +49,7 @@ After each round, <b data-p="quests.neutral_stop_chance" data-as="%">20 %</b> ch
 ## Recruiting (rule 2)
 
 When an idle ant meets one on a quest or a neutral task, it has **<b data-p="quests.recruit_chance" data-as="%">90 %</b> chance**, after the trophallaxis, to join it: same place, same work.
-Only workers and majors can be recruited, only majors to grind, amazons only to carve and for the chain, and thief ants only for honeydew, carcasses, digging, stealing and the chain.
+Only workers and majors can be recruited, only majors to grind, amazons only to carve, to raid and for the chain, and thief ants only for honeydew, carcasses, digging, stealing and the chain.
 
 ## Trophallaxis
 

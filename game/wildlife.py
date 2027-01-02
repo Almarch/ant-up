@@ -260,8 +260,10 @@ def trap(now):
     """Whatever ant has walked into the pit of an antlion is devoured, with what it carries. A queen gets out of it."""
     pits = list(Antlion.objects.all())
     for ant in Unit.objects.filter(type__category='ant', instance__kind='exterior', arrives_at__isnull=False).exclude(type__slug__endswith='queen'):
-        walked = [*cut(ant.path, max(0, now - ant.departed_at) * ant.path_speed)]
-        if any(math.dist((pit.x, pit.y), project((pit.x, pit.y), a, b)) < pit.radius for pit in pits for a, b in zip(walked, walked[1:])):
+        xs, ys = zip(*ant.path)
+        close = [pit for pit in pits if min(xs) - pit.radius < pit.x < max(xs) + pit.radius and min(ys) - pit.radius < pit.y < max(ys) + pit.radius]
+        walked = close and [*cut(ant.path, max(0, now - ant.departed_at) * ant.path_speed)]
+        if any(math.dist((pit.x, pit.y), project((pit.x, pit.y), a, b)) < pit.radius for pit in close for a, b in zip(walked, walked[1:])):
             if ant.cargo:
                 ant.cargo.delete()
             ant.delete()

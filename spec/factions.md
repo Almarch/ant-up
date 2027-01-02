@@ -39,7 +39,8 @@ This is how one steals an army, for the dark ants as for the amazons: each can m
 - Aphids belong to nobody: anyone may take them away, except [thief ants](#their-economy).
 - The defenders attack at once whoever comes into their rooms. An ant that fights drops its load, and brood that was dropped keeps the
   faction of its last carrier.
-- Raids are led by the player, one ant at a time: carrying brood is no example that others follow.
+- **Raiding is an example that others follow**, for dark ants as for amazons: the brood of **that room**, one at a time, until none is left or the room becomes theirs. That of thief ants is left alone.
+- **By default, a worker or a major takes the brood it holds next to its queen**, wherever it comes from: to put it elsewhere, drop it there. Without a queen, it keeps it. The colonies of [AIs](ai.md) sort their brood themselves.
 
 ## Amazons
 
@@ -55,7 +56,7 @@ This is how one steals an army, for the dark ants as for the amazons: each can m
 - **They kill a worker with one bite, and a major with three**: that is what majors are for.
 - **No artillery**, only melee: their weak point.
 - **They only carry brood and pieces of dead insects.** No leaves, no seeds, no aphids, no honeydew, no bread, no fungus, no earth. They do not dig.
-- Of the neutral tasks, they only do the chain of trophallaxis. The only examples they follow are the carving of an insect.
+- Of the neutral tasks, they only do the chain of trophallaxis. The only examples they follow are the carving of an insect and the [raids](#raids).
 - Their queen can carry too, brood and pieces of insects, since she starts alone. She never gets recruited, and **never makes a job of it**: she carries one load home when she is told to, then stops. A kill does not put her to work either.
 - They have **neither majors nor honeypots**. Their queen lays workers, and winged ants of their species under exactly the same [rules](colony.md#which-eggs-are-winged).
 - They use the ordinary rooms: there is no room of their own. Their slaves build and run them.
@@ -133,7 +134,7 @@ An anthill like any other, with the same rooms under the same rules: only its an
   It looks like ant bread, fungus, or a bit of insect (rings, wing, wing case, leg), at random: it is the same everywhere else.
   A larger carcass is carved into crumbs too.
 - **All the brood that is not theirs is food**, that of other thief ants included. What they have taken neither grows nor eats. A dark ant that feeds or takes back her own brood saves it.
-- **Stealing is an example that others follow**, unlike the [raids](#raids) of larger ants: from a granary, crumb after crumb; from any other room, the brood that lies there. They take it to their closest granary.
+- **Stealing is an example that others follow**, like the [raids](#raids) of larger ants: from a granary, crumb after crumb; from any other room, the brood that lies there. They take it to their closest granary.
 - They carry nothing else but earth: neither seeds, leaves, nor whole pieces of insects.
 
 ### How they start
