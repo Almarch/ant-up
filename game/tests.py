@@ -576,6 +576,37 @@ class WorldTests(TestCase):
         egg.refresh_from_db()
         self.assertEqual((egg.type.slug, egg.owner), ('amazon_worker', self.player))
 
+    def test_raids_are_an_example(self):
+        cradle = Room.objects.get(type__slug='nursery', owner__amazon=True)
+        Unit.objects.filter(owner=cradle.owner, type__category='ant').delete()
+        queen = self.player.units.get(type__slug='queen')
+        eggs = list(cradle.units.filter(type__category='brood'))
+        for slug in ('worker', 'amazon_worker'):
+            raider, recruit = self.visitor(slug, cradle), self.visitor(slug, cradle)
+            egg = eggs.pop()
+            world.order(self.player, raider.pk, 0, action='grab', unit_id=egg.pk)
+            raider.refresh_from_db()
+            self.assertEqual((raider.quest.kind, raider.quest.room), ('loot', cradle))
+            self.assertTrue(collective.may_join(recruit, raider.quest, 0))
+            # She brings it next to her queen, then comes back for more.
+            with patch('game.collective.random.random', return_value=.99):
+                now = self.live(0, lambda: Unit.objects.filter(pk=egg.pk, carrier=None, owner=self.player).exists())
+                egg.refresh_from_db()
+                self.assertEqual(egg.instance, queen.instance)
+                self.assertLess(math.dist((egg.x, egg.y), queen.position(now)), 250)
+                self.live(now, lambda: Unit.objects.filter(carrier=raider).exclude(pk=egg.pk).exists())
+            self.assertIn(raider.cargo, eggs)
+            Unit.objects.filter(pk__in=(raider.pk, recruit.pk)).delete()
+        # Nothing to take from a room that has become theirs, and an AI sorts its brood itself.
+        Room.objects.filter(pk=cradle.pk).update(owner=self.player)
+        raider = self.visitor('worker', cradle)
+        self.assertFalse(collective.plunder(raider, Room.objects.get(pk=cradle.pk), 0))
+        Unit.objects.filter(pk=eggs[-1].pk).update(carrier=raider)
+        self.player.ai = True
+        self.player.save()
+        raider.refresh_from_db()
+        self.assertFalse(collective.work(raider, 0))
+
     def test_amazons_only_hunt_and_raid(self):
         plant = self.plant
         queen, worker = (Unit.objects.create(type=UnitType.objects.get(slug=slug), owner=self.player, instance=plant, x=1350, y=3000) for slug in ('amazon_queen', 'amazon_worker'))
@@ -593,7 +624,7 @@ class WorldTests(TestCase):
             self.assertEqual(self.send(ant, {'action': 'dig', 'x': nursery.x, 'y': nursery.y}).status_code, 409)
             self.assertEqual(self.send(ant, {'action': 'grab', 'unit': egg.sha}).status_code, 200)
             ant.refresh_from_db()
-        self.assertEqual({kind for kind in Quest.Kind.values if collective.able(worker, kind)}, {'carcass', 'chain'})
+        self.assertEqual({kind for kind in Quest.Kind.values if collective.able(worker, kind)}, {'carcass', 'chain', 'loot'})
         self.assertFalse(collective.idle(queen, 1e9))   # she only does what the player says
         worker.quest = Quest.objects.create(kind='carcass', instance=self.interior)
         with patch('game.collective.random.random', side_effect=[.05, .5]):

@@ -538,7 +538,7 @@ class Quest(models.Model):
         MILL = 'mill'
         CARCASS = 'carcass'
         DIG = 'dig'
-        LOOT = 'loot'   # of thief ants: what lies in a room of others
+        LOOT = 'loot'   # what lies in a room of others: brood, and crumbs for thief ants
 
     kind = models.CharField(max_length=10, choices=Kind)
     # Where the player gave the example; neutral work has no site.

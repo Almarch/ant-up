@@ -27,6 +27,5 @@ The first version is complete. What remains is to play, to tune, and to deploy.
 
 - Deployment: see [Architecture](architecture.md#toward-deployment).
 - Nuptial flight: what princesses and princes are for.
-- Raids by example: others follow an ant that carries brood away.
 - The heaps in the rooms become live stocks instead of scenery.
 - Nursing: brood carried to the nursery by example.
