@@ -12,15 +12,28 @@ The basic species is the dark ant, inspired by *Lasius niger* and a few others; 
 The game starts with a single queen, holding a baby aphid, in a vast garden. Lead her into a burrow: she founds her anthill
 in an (hopefully) abandonned lair. Or play the other side: an amazon, or a thief ant.
 
-## Play
+## Play alone, on your computer
+
+You need [conda](https://conda-forge.org/download/) and `make`. About ten simulated colonies share the garden with yours.
 
 ```sh
+git clone https://github.com/almarch/ant-up.git && cd ant-up
 conda env create -f environment.yml   # once
 make run                              # or make run port=8001
 ```
 
-It prepares the database on first launch, and serves the game at http://localhost:8000. **Choose a species, and keep the token you are given**: it is
-the only way back to your colony from another browser, and it is never shown again. Stay away for 3 days, or lose your last royal, and the colony is lost.
+Then open http://localhost:8000, and choose a species.
+
+- **Stop**: Ctrl + C in the terminal. The world is saved, and time stands still until the next start: nobody starves, and the days away do not count.
+  Closing the tab is not enough: the world goes on without you as long as the server runs.
+- **Go on**: `make run` again. The same browser finds your colony by itself; another one asks for the token you were given at the start. It is never shown again, so keep it.
+- **Start over**: stop, then `make reset`. It draws a new world, and starts it. The old one is kept in `db.sqlite3.before-reset`, until the next reset:
+  to get it back, stop the game and rename that file to `db.sqlite3`.
+- **No place left for an amazon or a thief ant?** `make token sp=amazon` (or `thief`, or `dark`) prints a token that starts a game anyway: paste it on the first screen.
+
+If you lose your last royal, or stay away for 3 days while the server runs, the colony is lost: choose a species again, in the same world.
+
+## How to play
 
 - **Click an ant** to select it, then **click where it should go**.
 - **Click an opening** (burrow, bush, foot of a stem) to send the selected ant through.
@@ -35,10 +48,10 @@ the only way back to your colony from another browser, and it is never shown aga
 - **Right click an insect** to attack it, then to carve it, dead ants included: its proteins are carried one by one to the granary. Start with
   springtails and small woodlice; a ladybird takes 4 or 5 workers, a spider nearly the whole colony.
 - In the garden, **the steps** build stairs down, anywhere: place them, then click their heap of earth with a worker selected.
-- Underground, four buttons **build a room, dig a gallery** (one click per bend, double click to end it in the earth), **build stairs and fill in**. Then **click a heap of
+- Underground, the shovel unfolds four buttons: they **build a room, dig a gallery** (one click per bend, double click to end it in the earth), **build stairs and fill in**. Then **click a heap of
   loose earth** with an ant selected to put it to work. A new room is full of rubble, to clear and then to fit out.
 - With a major selected, **right click a seed lying in the mill** to have it ground into bread.
-- **Select the queen** to choose how often she lays, and how many of her eggs are majors. From 100 ants on, a colony owes **one winged ant per hundred ants**,
+- **Select the queen, then press the egg** to choose how often she lays, and how many of her eggs are majors. From 100 ants on, a colony owes **one winged ant per hundred ants**,
   in a princely chamber: otherwise she lays nothing else.
 - **Ctrl + a digit** gives that digit to the selected ant; the digit alone selects it again, wherever it is. A selected ant walks 1.5 times faster.
 - Underground, **stairs** lead to the next floor, down to −3. **Send a worker onto a stalactite** of the honeypot hall: the first ant that
@@ -70,10 +83,9 @@ Then `make update` for the last release, `make check` to see who plays, `make to
 
 All players share one garden, drawn at random: 20 colonies at most, and one parasite for four colonies of dark ants. Simulated players make up for the missing ones, so that there are always 10.
 
-`make reset` makes a new world. For development, `make showroom` starts instead in a small one with every room, caste and insect: its token is `showroom`.
-The world it replaces is kept in `db.sqlite3.before-reset`, until the next reset.
+## Develop
 
-`make token sp=dark` (or `amazon`, or `thief`) prints a token that starts a game even when there is no place left: paste it on the first screen.
+`make showroom` starts in a small world with every room, caste and insect: its token is `showroom`. As with `make reset`, the world it replaces is kept in `db.sqlite3.before-reset`.
 
 ## Documentation
 

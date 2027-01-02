@@ -14,12 +14,12 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.test import TestCase
 
-from . import ai, building, collective, combat, economy, fog, players, population, traffic, wildlife, world
+from . import ai, building, collective, combat, economy, fog, players, population, serializers, traffic, wildlife, world
 from .geometry import ROCK_MARGIN, Zone, branch_at, branch_curve, corridor, exterior_network, forget, ground, room_props, stalactites, tunnels_of
 from .management.commands.build_wiki import THEMES, wiki
 from .memory import memory
 from .models import (
-    Antlion, Clock, Instance, Item, ItemType, Laying, Leaf, Plant, Player, Portal, Quest, Room, RoomType, Tunnel, Unit, UnitType,
+    Exploration, Antlion, Clock, Instance, Item, ItemType, Laying, Leaf, Plant, Player, Portal, Quest, Room, RoomType, Tunnel, Unit, UnitType,
 )
 from .moves import cut, length
 from .params import PARAMS
@@ -2115,7 +2115,7 @@ class WorldTests(TestCase):
 
     def test_a_granary_runs_dry(self):
         room, thief = self.room('granary'), Unit.objects.filter(type__slug='thief_worker').first()
-        Player.objects.filter(pk=self.player.pk).update(protein=.25)
+        Player.objects.filter(pk=self.player.pk).update(protein=.6)
         taken = []
         for _ in range(3):
             thief.room = Room.objects.get(pk=room.pk)
@@ -2124,6 +2124,16 @@ class WorldTests(TestCase):
             taken.append(Item.objects.filter(type__slug='crumb').count() - before)
             Item.objects.filter(type__slug='crumb').delete()
         self.assertEqual(taken, [1, 1, 0])
+
+    def test_thief_ants_take_four_crumbs_per_protein(self):
+        thief = Unit.objects.filter(type__slug='thief_worker').first()
+        carcass = Item.objects.create(type=ItemType.objects.get(slug='dead_spider'), instance=self.interior, x=0, y=0, rotation=0, proteins=1, whole=1)
+        left = []
+        for _ in range(4):
+            economy.carve(thief, carcass)
+            left.append(carcass.proteins)
+        self.assertEqual(left, [.75, .5, .25, 0])
+        self.assertFalse(Item.objects.filter(type__slug='dead_spider', proteins__lte=1).exists())
 
     def test_the_world_goes_on_without_any_page(self):
         with patch('game.world.time.sleep', side_effect=[None, None, KeyboardInterrupt]), patch('game.world.visit') as visit:
@@ -2654,7 +2664,7 @@ class WorldTests(TestCase):
         spot = ground(self.interior, True).snap((pantry.x + 40, pantry.y + 60))[0]
         world.order(thieves, ant.pk, 0, x=spot[0], y=spot[1], action='loot')
         now = self.live(0, lambda: Player.objects.get(pk=thieves.pk).protein)
-        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, .1)
+        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, .25)
         ant.refresh_from_db()
         # Brood next: the larva slows her down, and only counts once in the granary.
         larva = eggs.units.filter(type__slug='larva').first()
@@ -2666,8 +2676,8 @@ class WorldTests(TestCase):
         self.assertAlmostEqual(ant.speed, 48)
         self.assertEqual((ant.quest.kind, ant.quest.room), ('loot', eggs))
         self.live(now, lambda: not Unit.objects.filter(pk=larva.pk).exists())
-        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, 1.1)
-        self.assertEqual(economy.storage(thieves), (40, 20))
+        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).protein, 2.75)
+        self.assertEqual(economy.storage(thieves), (100, 50))
         self.assertEqual(granary.owner, thieves)
         # Their own brood is not food, and nobody else has any use for it.
         egg = Unit.objects.filter(type__slug='thief_egg').first()
@@ -2749,11 +2759,11 @@ class WorldTests(TestCase):
         now = self.live(0, lambda: Unit.objects.get(pk=ant.pk).honeydew)
         ant.refresh_from_db()
         self.assertEqual((ant.quest.kind, ant.quest.room), ('honeydew', room))
-        # Ten drops make a tenth of sugar, once a queen has them.
+        # Ten drops make a quarter of sugar, once a queen has them.
         Player.objects.filter(pk=thieves.pk).update(sugar=0)
         Unit.objects.filter(pk=ant.pk).update(honeydew=10)
         self.live(now, lambda: Player.objects.get(pk=thieves.pk).sugar)
-        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).sugar, .1)
+        self.assertAlmostEqual(Player.objects.get(pk=thieves.pk).sugar, .25)
         # No aphids for them, no mealybugs for the others.
         aphid = Unit.objects.filter(type__slug='aphid').first()
         for player, slug, prey in ((thieves, 'thief_worker', aphid), (self.player, 'worker', bug)):
@@ -2767,35 +2777,152 @@ class WorldTests(TestCase):
         economy.lay_aphid(Unit.objects.get(pk=bug.pk), now)
         self.assertEqual(room.units.filter(type__category='aphid').count(), herd + 1)
 
-    def test_digging_through_a_nest_lays_its_thieves_bare(self):
-        ants, brood = Unit.objects.filter(type__slug__startswith='thief_').count(), Unit.objects.filter(type__slug__endswith='mealybug').count()
-        queen = Unit.objects.filter(type__slug='thief_queen').first()
-        self.assertEqual(self.plan(tool='nursery_small', at=[3560, 2960]).status_code, 200)   # nothing warns the player
-        site = Room.objects.get(x=3560, y=2960)
-        site.work, site.mouth = site.rubble, [3560, 2810]
+    def thief_people(self):
+        return [Unit.objects.filter(**{f'type__slug__{end}': name}).count() for end, name in (('startswith', 'thief_'), ('endswith', 'mealybug'))]
+
+    def assertNobodyInTheEarth(self, floor=None):
+        floor = floor or self.interior
+        for unit in floor.units.filter(carrier=None).select_related('type', 'instance'):
+            spot = unit.position(0)
+            self.assertLess(math.dist(spot, ground(floor, unit.slight).snap(spot)[0]), 40 * unit.grain, unit)
+
+    def dig_through(self, name, x, y, share):
+        """A room of dark ants over the nest, cleared up to there."""
+        site = Room.objects.filter(x=x, y=y, size='small').first()
+        if not site:
+            site = Room.objects.create(type=RoomType.objects.get(slug=name), size='small', instance=self.interior, owner=self.player, x=x, y=y, rx=230, ry=158, seed=1, done=False)
+        site.work, site.mouth = site.rubble * share, [x, y - 158]
         site.save()
         forget()
         building.unearth(site, 0)
-        self.assertFalse(Room.objects.filter(size='tiny').exists() or Tunnel.objects.filter(tiny=True).exists() or Portal.objects.filter(tiny=True).exists())
-        self.assertEqual((Unit.objects.filter(type__slug__startswith='thief_').count(), Unit.objects.filter(type__slug__endswith='mealybug').count()), (ants, brood))
-        queen.refresh_from_db()
-        self.assertEqual(queen.room, site)
-        self.assertEqual(Unit.objects.get(type__slug='mealybug', pk=Unit.objects.filter(type__slug='mealybug').first().pk).drop_rate, 0)
+        return site
 
-    def test_thief_queens_lay_queens(self):
-        thieves = self.thieves()
-        queen = Unit.objects.filter(type__slug='thief_queen').first()
-        Player.objects.filter(pk=thieves.pk).update(protein=5, sugar=5)
-        world.set_laying(thieves, queen.pk, 0, minutes=1)
-        world.set_laying(thieves, queen.pk, 0, majors=100)
-        before = set(Unit.objects.values_list('pk', flat=True))
+    def test_a_third_of_a_room_destroys_what_it_covers(self):
+        people, nursery = self.thief_people(), self.thief_room('nursery')
+        hollows = lambda: (set(Room.objects.filter(size='tiny').values_list('pk', flat=True)), set(Tunnel.objects.filter(tiny=True).values_list('pk', flat=True)))
+        before, bare = hollows(), set(nursery.units.values_list('pk', flat=True))
+        x, y = 3650, 2970   # over three rooms, beside the others
+        building.check_earth(self.player, self.interior, x, y, 230, 158)   # nothing warns the player
+        site = self.dig_through('granary', x, y, .33)
+        self.assertEqual(hollows(), before)   # a sketch, or a beginning, does no harm
+        self.dig_through('granary', x, y, .34)
+        left = set(Room.objects.filter(size='tiny').exclude(type__slug='crossing').values_list('type__slug', flat=True))
+        self.assertEqual(left, {'royal_chamber', 'granary', 'stairs_up'})
+        self.assertEqual(self.thief_people(), people)   # nobody dies
+        cx, cy, rx, ry = site.cavity
+        for unit in Unit.objects.filter(pk__in=bare, carrier=None):
+            self.assertLess(math.hypot((unit.x - cx) / rx, (unit.y - cy) / ry), 1)   # in the third that is clear
+        self.assertNobodyInTheEarth()
+        after = hollows()
+        building.unearth(site, 0)
+        self.assertEqual(hollows(), after)   # once and for all
+        # What is left of their galleries opens on the new room.
+        Room.objects.filter(pk=site.pk).update(done=True, work=0)
+        forget()
+        chamber = self.thief_room('royal_chamber')
+        for slight in (True, False):
+            way = ground(self.interior, slight).route((site.x, site.y), (chamber.x, chamber.y))
+            self.assertEqual(math.dist(way[-1], (chamber.x, chamber.y)) < 1, slight)
+        tip = next(room for room in Room.objects.filter(size='tiny', type__slug='crossing') if building.within(site, (room.x, room.y), 10))
+        self.assertFalse(building.within(site, (tip.x, tip.y), 5))
+
+    def test_a_gallery_cuts_those_of_thief_ants_as_it_goes(self):
+        people, x, y = self.thief_people(), 6200, 4500
+        chamber, granary = [Room.objects.create(type=RoomType.objects.get(slug=name), size='tiny', instance=self.interior, owner=Player.objects.get(name='thieves'), x=x, y=y + side * 200, rx=77, ry=53, seed=1)
+                            for name, side in (('royal_chamber', -1), ('granary', 1))]
+        tunnel = Tunnel.objects.create(room_a=chamber, room_b=granary, line=[(x, y - 200 + i * 20) for i in range(21)], owner=chamber.owner, tiny=True)
+        crumb = Item.objects.create(type=ItemType.objects.get(slug='soil'), instance=self.interior, x=x, y=y, rotation=0)
+        ends = [building.crossing(self.player, self.interior, x + side * 250, y, False, done=True) for side in (-1, 1)]
+        for end in ends:
+            end.save()
+        line = [(x - 250 + i * 20, y) for i in range(26)]
+        site = Tunnel.objects.create(room_a=ends[0], room_b=ends[1], line=line, owner=self.player, done=False)
+        for share, cut in ((.3, False), (.55, True)):
+            site.work = site.labour * share
+            site.save()
+            forget()
+            building.unearth(site, 0)
+            self.assertEqual(not Tunnel.objects.filter(pk=tunnel.pk).exists(), cut)
+        self.assertTrue(Room.objects.filter(pk__in=(chamber.pk, granary.pk)).count() == 2 and self.thief_people() == people)
+        crumb.refresh_from_db()
+        self.assertLess(abs(crumb.y - y), 37)
+        self.assertNobodyInTheEarth()
+        # They cross the gallery to go from one half to the other.
+        way = ground(self.interior, True).route((chamber.x, chamber.y), (granary.x, granary.y))
+        self.assertLess(math.dist(way[-1], (granary.x, granary.y)), 1)
+        self.assertLess(length(way), 2 * math.dist((chamber.x, chamber.y), (granary.x, granary.y)))
+
+    def test_the_stock_of_a_destroyed_granary_is_lost(self):
+        thieves, granary = Player.objects.get(name='thieves'), self.thief_room('granary')
+        Player.objects.filter(pk=thieves.pk).update(protein=15)
+        self.dig_through('granary', granary.x, granary.y + 100, .4)
+        self.assertFalse(Room.objects.filter(pk=granary.pk).exists())
+        economy.settle(thieves, 1)
         thieves.refresh_from_db()
-        economy.lay(thieves, 61)
-        egg, = Unit.objects.exclude(pk__in=before)
-        self.assertEqual((egg.type.slug, egg.caste.slug), ('thief_egg', 'thief_queen'))
-        self.assertAlmostEqual(thieves.protein, 4.9)
-        state = self.client.get(f'/api/instances/{self.interior.sha}/state/').json()
-        self.assertEqual((state['stocks']['winged'], state['stocks']['protein']), (2, 5))
+        self.assertEqual(thieves.protein, 0)
+
+    def test_thief_ants_do_not_dig_through_each_other(self):
+        rivals = Player.objects.create(name='rivals', thief=True, token='rivals-token')
+        nursery = self.thief_room('nursery')
+        with self.assertRaises(building.Impossible):
+            building.sketch_room(rivals, self.interior, 'nursery', nursery.x + 40, nursery.y)
+
+    def test_stairs_of_thief_ants_are_destroyed_on_both_floors(self):
+        people, exit = self.thief_people(), Room.objects.get(type__slug='stairs_up', size='tiny')
+        site = self.dig_through('granary', exit.x, exit.y + 30, .4)
+        self.assertFalse(Portal.objects.filter(tiny=True).exists() or Room.objects.filter(pk=exit.pk).exists())
+        self.assertEqual(self.thief_people(), people)
+        # From one floor to the next.
+        thieves, below = Player.objects.get(name='thieves'), building.floor(-2)
+        stairs = Room.objects.create(type=RoomType.objects.get(slug='stairs_down'), size='tiny', instance=self.interior, owner=thieves, x=900, y=900, rx=12.3, ry=12.3, seed=1)
+        building.open_stairs(stairs)
+        landing = building.twin(stairs)
+        ant = Unit.objects.filter(type__slug='thief_worker').first()
+        Unit.objects.filter(pk=ant.pk).update(instance=below, room=landing, x=900, y=900, carrier=None, path=[], arrives_at=None)
+        self.dig_through('granary', 900, 920, .4)
+        self.assertFalse(Room.objects.filter(pk__in=(stairs.pk, landing.pk)).exists())
+        ant = Unit.objects.get(pk=ant.pk)
+        self.assertEqual(ant.instance, self.interior)
+
+    def test_thief_ants_see_the_building_sites_of_their_hosts(self):
+        thieves = self.thieves()
+        hosts, now = self.room('nursery'), 0
+        sites = lambda player: {plan['id'] for plan in serializers.plans(player, self.interior, now) if plan['foreign']}
+        site = Room.objects.create(type=RoomType.objects.get(slug='mill'), size='small', instance=self.interior, owner=self.player, x=5000, y=3500, rx=230, ry=158, seed=1, done=False, work=5000, mouth=[5000, 3342])
+        Tunnel.objects.create(room_a=hosts, room_b=site, line=[(hosts.x, hosts.y), (5000, 3500)], owner=self.player)
+        forget()
+        Exploration.objects.filter(player=thieves).update(rooms=[], tunnels=[])
+        Unit.objects.filter(owner=thieves, room=hosts).update(room=None, x=0, y=0)
+        self.assertEqual(sites(thieves), set())
+        ant = thieves.units.filter(type__slug='thief_worker', instance=self.interior).first()
+        Unit.objects.filter(pk=ant.pk).update(room=hosts, x=hosts.x, y=hosts.y, path=[], arrives_at=None)
+        self.assertEqual(sites(thieves), {site.pk})   # she has been where it starts
+        self.assertFalse(sites(self.player))   # it is its own
+
+    def test_one_egg_out_of_200_is_a_thief_queen(self):
+        thieves = self.thieves()
+        queen = Unit.objects.filter(type__slug='thief_queen', owner=thieves).first()
+        Player.objects.filter(pk=thieves.pk).update(protein=15, sugar=5)
+        world.set_laying(thieves, queen.pk, 0, minutes=1)
+        with self.assertRaises(world.Refused):
+            world.set_laying(thieves, queen.pk, 0, majors=100)
+
+        def lay(at):
+            before = set(Unit.objects.values_list('pk', flat=True))
+            thieves.refresh_from_db()
+            economy.lay(thieves, at)
+            thieves.save()
+            egg, = Unit.objects.exclude(pk__in=before)
+            return egg.caste.slug
+
+        Laying.objects.filter(queen=queen).update(eggs=198)
+        self.assertEqual(lay(61), 'thief_worker')
+        chamber = queen.room
+        Unit.objects.filter(pk=queen.pk).update(room=None, x=chamber.x + 1000)
+        self.assertEqual([lay(61 + 61 * i) for i in (1, 2)], ['thief_worker'] * 2)   # elsewhere, they do not count
+        self.assertEqual(Laying.objects.get(queen=queen).eggs, 199)
+        Unit.objects.filter(pk=queen.pk).update(room=chamber, x=chamber.x)
+        self.assertEqual([lay(61 * i) for i in (4, 5)], ['thief_queen', 'thief_worker'])
 
     def test_the_thief_game(self):
         self.new_world()
@@ -2805,7 +2932,7 @@ class WorldTests(TestCase):
         x, y = population.clearing(garden, 900, 0)   # room enough to dig
         player.units.update(x=x, y=y)
         queen = player.units.get(type__slug='thief_queen')
-        self.assertEqual((player.thief, player.sugar, player.units.count(), queen.cargo.type.slug), (True, 20, 3, 'small_baby_mealybug'))
+        self.assertEqual((player.thief, player.sugar, player.units.count(), queen.cargo.type.slug), (True, 50, 3, 'small_baby_mealybug'))
         self.assertTrue(queen.winged)
         layout = self.client.get('/interior/').context['layout']
         self.assertEqual({room['type'] for room in layout['rooms']},
@@ -2827,7 +2954,7 @@ class WorldTests(TestCase):
         Room.objects.filter(pk=room.pk).update(work=room.labour - 60)
         self.live(now, lambda: Room.objects.get(pk=room.pk).done)
         player.refresh_from_db()
-        self.assertEqual(economy.storage(player), (20, 20))
+        self.assertEqual(economy.storage(player), (50, 50))
 
     # ------------------------------------------------------------ wiki
 

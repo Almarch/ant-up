@@ -6,10 +6,11 @@ from functools import lru_cache
 
 from django.db.models import Q
 
-from .models import TINY, Branch, Instance, Leaf, Plant, Room, Tunnel
+from .models import GALLERY, TINY, Branch, Instance, Leaf, Plant, Room, Tunnel
 from .params import PARAMS
 
 FLOOR = 0.82          # walkable share of a room's radii
+OPEN = 10           # how close to a larger hollow a gallery of thief ants opens on it
 WALL = 30             # height of the walls, as they are drawn
 WALL_INSET = 13       # distance between a side-view room's wall and an ant on it
 ROCK_MARGIN = 16
@@ -382,6 +383,7 @@ def interior_network(instance_id, slight=False):
         reach = 1 if room.side_view or not room.hollow else FLOOR
         return math.hypot((p[0] - room.x) / room.rx, (p[1] - room.y) / room.ry) < reach
 
+    large = []
     for tunnel, line, *ends in tunnels_of(instance_id):
         if tunnel.tiny and not slight:
             continue
@@ -390,6 +392,8 @@ def interior_network(instance_id, slight=False):
         if not free and not tunnel.done:
             continue
         ids = network.add_line(free or [line[len(line) // 2]], roam=False)
+        if not tunnel.tiny:
+            large.append(ids)
         for room, mouth in zip(ends, (ids[0], ids[-1])):
             if not room or not room.hollow and room.mouth and math.dist(room.mouth, network.nodes[mouth]) > 1:
                 continue   # rubble still blocks the other galleries
@@ -397,6 +401,22 @@ def interior_network(instance_id, slight=False):
                 open_on(network, zones[room.pk], mouth, mouth=True)
             else:
                 network.link(mouth, network.nearest(network.nodes[mouth], walls[room.pk]))
+
+    # A gallery of thief ants that was cut by a larger hollow still opens on it.
+    for tip in [room for room in rooms.values() if room.tiny and room.type.slug == 'crossing']:
+        spot = tip.x, tip.y
+        beside = [network.nearest(spot, ids) for ids in large if min(math.dist(spot, project(spot, network.nodes[i], network.nodes[j])) for i, j in zip(ids, ids[1:] or ids)) < GALLERY + OPEN]
+        halls = [room for room in rooms.values() if not room.tiny for x, y, rx, ry in [room.cavity] if math.hypot((tip.x - x) / (rx + OPEN), (tip.y - y) / (ry + OPEN)) < 1]
+        if beside or halls:
+            door, = network.add_line([spot], roam=False)
+            open_on(network, zones[tip.pk], door, mouth=True)
+            for node in beside:
+                network.link(door, node)
+            for room in halls:
+                if room.pk in zones:
+                    open_on(network, zones[room.pk], door, mouth=True)
+                else:
+                    network.link(door, network.nearest(spot, walls[room.pk]))
     return network
 
 

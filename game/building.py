@@ -6,13 +6,14 @@ from django.db.models import Q
 
 from . import economy, geometry
 from .geometry import CELL, ground, project, room_at, rooms_of, tunnel_curve, tunnels_near, tunnels_of
-from .models import DEEPEST, GALLERY, QUEENS, Exploration, Instance, Item, ItemType, Portal, Quest, Room, RoomType, Tunnel, Unit
+from .models import DEEPEST, GALLERY, QUEENS, TINY, Exploration, Instance, Item, ItemType, Portal, Quest, Room, RoomType, Tunnel, Unit
 from .moves import doors
 from .params import PARAMS
 
 MARGIN = 45      # earth left between two hollows
 GRASP = 1.2      # how close to a gallery one has to point, in half widths of it
 STEP = 20        # between two points of a gallery
+CUT = 6          # earth between a large hollow and what it leaves of a gallery of thief ants
 UNPLANNED = ('crossing', 'spider_lair')   # what the player cannot ask for
 THIEF_ROOMS = ('royal_chamber', 'nursery', 'hatchery', 'granary', 'mealybug_room', 'stairs_up', 'stairs_down')
 
@@ -638,72 +639,137 @@ def finish_stint(unit, now):
         economy.share_out(site, now)
     if not site.tiny:
         unearth(site, now)
+        for room in (site,) if isinstance(site, Room) else (site.room_a, site.room_b):
+            if room.type.stairs and room.done and (landing := twin(room)):
+                unearth(landing, now)
     return False
 
 
 def unearth(site, now):
-    """A large hollow was dug through a nest of thief ants: all of it collapses, and whoever lived there ends up in the new hollow."""
-    tiny = Room.objects.filter(size=Room.Size.TINY, instance=site.instance)
-    if not tiny.exists() and not Tunnel.objects.filter(tiny=True, room_a__instance=site.instance).exists():
+    """A large hollow goes through the nests of thief ants. The rooms that it touches are destroyed, and so are the stretches of gallery in its way.
+
+    Whoever was there ends up in the new hollow. What is left of a gallery opens on it: see `geometry.interior_network`.
+    """
+    instance, half = site.instance, GALLERY * TINY
+    nests = Room.objects.filter(size=Room.Size.TINY).select_related('type', 'instance')
+    if not nests.filter(instance=instance).exists():
         return
     if isinstance(site, Room):
-        x, y, rx, ry = site.cavity
-        dug = lambda p: math.hypot((p[0] - x) / rx, (p[1] - y) / ry) < 1
-        ends = (site,)
+        # Not before a third of it is clear: one sketch after another would raze a nest for free.
+        if not site.done and site.work < (site.labour if site.type.passage else site.rubble) / 3:
+            return
+        ends, lines, hollows = (site,), [], [site]
     else:
-        lines = [site.course] if site.done else [way for way, work in zip(site.ways, (site.work, site.far_work)) if work]
-        dug = lambda p: any(distance_to_line(p, line) < GALLERY for line in lines if len(line) > 1)
-        ends = (site.room_a, site.room_b)
-    # A gallery of theirs that comes into the same room was there on purpose.
-    hit = [room for room in tiny.select_related('type') if any(map(dug, geometry.room_outline(room)))] + [
-        tunnel for tunnel in Tunnel.objects.filter(tiny=True, room_a__instance=site.instance).select_related('room_a__type', 'room_b__type')
-        if any(dug(p) and not any(end.pk in (tunnel.room_a_id, tunnel.room_b_id) and within(end, p, 60) for end in ends) for p in tunnel_curve(tunnel))]
-    for sketch in [thing for thing in hit if not within_reach(thing) or isinstance(thing, Tunnel) and not thing.done and not thing.work + thing.far_work]:
-        hit.remove(sketch)
-        sketch.delete()
-    if not hit:
+        ends = site.room_a, site.room_b
+        lines = [line for line in ([site.course] if site.done else [way for way, work in zip(site.ways, (site.work, site.far_work)) if work]) if len(line) > 1]
+        hollows = [room for room in ends if room.type.passage and room.done and not room.tiny]
+    spots = [p for line in lines for p in line] or [(site.x, site.y)]
+
+    def dug(p, margin=0):
+        return any(within(room, p, margin) for room in hollows) or any(distance_to_line(p, line) < GALLERY + margin for line in lines)
+
+    def hit(room):
+        if room.type.passage:
+            return dug((room.x, room.y), half if room.type.stairs else CUT)
+        return any(map(dug, geometry.room_outline(room))) or any(within(room, p) for p in spots)
+
+    def lost(tunnel, p):
+        """Whether that point of a gallery goes. Where it was led into the site on purpose, it stays."""
+        return any(end.pk in rooms and within(end, p) for end in (tunnel.room_a, tunnel.room_b)) or tunnel.instance == instance and dug(p, CUT) and not any(
+            end.pk in (tunnel.room_a_id, tunnel.room_b_id) and within(end, p, 60) for end in ends)
+
+    def galleries():
+        """Those that lose something, with their points, close to each other."""
+        found = []
+        for tunnel in Tunnel.objects.filter(Q(room_a__instance=instance) | Q(room_a__in=rooms), tiny=True).select_related('room_a__type', 'room_a__instance', 'room_b__type'):
+            if any(lost(tunnel, p) for p in tunnel_curve(tunnel)):
+                line = [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for (ax, ay), (bx, by) in zip(tunnel.line, tunnel.line[1:])
+                        for n in [math.ceil(math.dist((ax, ay), (bx, by)) / 2) or 1] for i in range(n)]
+                found.append((tunnel, [*line, tuple(tunnel.line[-1])]))
+        return found
+
+    rooms = {room.pk: room for room in nests.filter(instance=instance) if hit(room)}
+    for room in [*rooms.values()]:
+        if room.type.stairs and room.done and (other := twin(room)):
+            rooms[other.pk] = other
+    hurt = galleries()
+    if not rooms and not hurt:
         return
-    rooms, tunnels = {}, {}
-    while hit:
-        thing = hit.pop()
-        known = rooms if isinstance(thing, Room) else tunnels
-        if thing.pk in known or not thing.tiny:
-            continue
-        known[thing.pk] = thing
-        if isinstance(thing, Tunnel):
-            hit += [thing.room_a, thing.room_b]
-            continue
-        hit += Tunnel.objects.filter(Q(room_a=thing) | Q(room_b=thing)).select_related('room_a__type', 'room_b__type')
-        if thing.type.stairs and thing.done and (other := twin(thing)):
-            hit.append(other)
-    lost = []
-    for floor_id in {thing.instance.pk for thing in [*rooms.values(), *tunnels.values()]}:
-        there = Instance.objects.get(pk=floor_id)
+    for tunnel, _ in hurt:
+        if not tunnel.done or tunnel.filling:   # what ants were doing there is given up
+            cancel(tunnel, now)
+    geometry.forget()
+    hurt = galleries()
+    floors = {room.instance for room in rooms.values()} | {instance}
+
+    bare, walkers = [], []
+    for there in floors:
         for thing in [*there.units.filter(carrier=None).select_related('type', 'instance', 'room'), *there.items.filter(carrier=None).select_related('type')]:
-            room, tunnel = place_at(there, thing.position(now) if isinstance(thing, Unit) else (thing.x, thing.y))
-            if room and room.pk in rooms or tunnel and tunnel.pk in tunnels:
-                lost.append(thing)
+            spot = thing.position(now) if isinstance(thing, Unit) else (thing.x, thing.y)
+            room, tunnel = place_at(there, spot)
+            if room and room.pk in rooms or tunnel and tunnel.tiny and distance_to_line(spot, tunnel_curve(tunnel)) < half and lost(tunnel, spot):
+                bare.append((thing, spot))
+            elif isinstance(thing, Unit) and thing.slight and any(there == instance and dug(p, CUT) or any(room.instance == there and within(room, p) for room in rooms.values()) for p in thing.path):
+                walkers.append((thing, spot))
+
+    for tunnel, line in hurt:
+        kept, stretch = [], []
+        for i, p in enumerate(line):
+            if not lost(tunnel, p):
+                stretch.append(i)
+            if stretch and (stretch[-1] < i or i == len(line) - 1):
+                kept.append((stretch[0], stretch[-1]))
+                stretch = []
+        new_rooms, new_tunnels = [], []
+        for i, j in kept:
+            whole = i == 0 or j == len(line) - 1
+            if j - i < 2 or not whole and (j - i) * 2 < 2 * half:   # too short to be anything
+                continue
+            tips = [room if last else crossing(tunnel.owner, tunnel.instance, *line[k], True, done=True)
+                    for room, k, last in ((tunnel.room_a, i, i == 0), (tunnel.room_b, j, j == len(line) - 1))]
+            for tip in tips:
+                if not tip.pk:
+                    tip.save()
+                    new_rooms.append(tip.pk)
+            new_tunnels.append(Tunnel.objects.create(room_a=tips[0], room_b=tips[1], line=[*line[i:j:3], line[j]], owner=tunnel.owner, tiny=True).pk)
+        for seen in Exploration.objects.all():
+            if tunnel.pk in seen.tunnels:
+                seen.rooms, seen.tunnels = [*seen.rooms, *new_rooms], [*seen.tunnels, *new_tunnels]
+                seen.save()
+    links = Tunnel.objects.exclude(pk__in=[tunnel.pk for tunnel, _ in hurt])
+    alone = Room.objects.filter(pk__in=[pk for tunnel, _ in hurt for pk in (tunnel.room_a_id, tunnel.room_b_id)], type__slug='crossing', size=Room.Size.TINY).exclude(
+        Q(pk__in=links.values('room_a')) | Q(pk__in=links.values('room_b')))
+    gone = [*rooms, *alone.values_list('pk', flat=True)]
     for room in rooms.values():
         if room.type.stairs:
             Portal.objects.filter(tiny=True, x=room.x, y=room.y).delete()
-    Tunnel.objects.filter(pk__in=tunnels).delete()
-    Room.objects.filter(pk__in=rooms).delete()
+    Tunnel.objects.filter(pk__in=[tunnel.pk for tunnel, _ in hurt]).delete()
+    Room.objects.filter(pk__in=gone).delete()
     geometry.forget()
     geometry.exterior_network.cache_clear()
-    for thing in lost:
+    name_burrows()
+
+    for thing, spot in bare:
         if isinstance(thing, Unit) and thing.path:
             thing.stop(now)
         a, d = random.uniform(0, math.tau), random.uniform(0, 60)
-        x, y = site.cavity[:2] if isinstance(site, Room) else lines[0][len(lines[0]) // 2 if site.done else -1]
-        thing.instance = site.instance
-        thing.x, thing.y = ground(site.instance).snap((x + math.cos(a) * d, y + math.sin(a) * d))[0]
-        thing.room = room_at(site.instance, (thing.x, thing.y))
+        x, y = min(spots, key=lambda p: math.dist(p, spot)) if lines else site.cavity[:2]
+        thing.instance = instance
+        thing.x, thing.y = ground(instance).snap((x + math.cos(a) * d, y + math.sin(a) * d))[0]
+        thing.room = room_at(instance, (thing.x, thing.y))
         thing.save()
         if isinstance(thing, Unit):
             for model in (Unit, Item):
-                model.objects.filter(carrier=thing).update(instance=site.instance)
+                model.objects.filter(carrier=thing).update(instance=instance)
             if thing.type.category == 'aphid':
                 economy.settle_aphid(thing, None, now)
+    for unit, spot in walkers:   # their way is cut
+        unit.stop(now)
+        unit.x, unit.y = spot
+        unit.room = room_at(unit.instance, spot)
+        unit.save()
+    for there in floors:
+        push_out(there, now)
 
 
 def complete(site):

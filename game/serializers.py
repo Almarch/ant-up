@@ -76,6 +76,18 @@ def plans(player, instance, now):
     if garden:
         rooms, tunnels = [room for room in rooms if room.entrance], []
 
+    others = []
+    if player.thief and not garden:   # what may come through their walls, where they have been
+        known_rooms, known_tunnels = remembered(player, instance, now)
+        begun = {'done': False, 'filling': False}
+        ways_in = {pk for tunnel, _, *ends in tunnels_of(instance.pk) if tunnel.done and tunnel.pk in known_tunnels for pk in ends}
+        others = [room for room in Room.objects.filter(**begun, instance=instance, work__gt=0, type__passage=False).exclude(owner=player).exclude(size=Room.Size.TINY).select_related('type', 'becomes')
+                  if room.pk in known_rooms | ways_in]
+        rooms = [*rooms, *others]
+        ways_out = [tunnel for tunnel in Tunnel.objects.filter(Q(work__gt=0) | Q(far_work__gt=0), **begun, tiny=False, room_a__instance=instance).exclude(owner=player).select_related('room_a__type', 'room_b__type')
+                    if tunnel.pk in known_tunnels or known_rooms & {tunnel.room_a_id, tunnel.room_b_id}]
+        tunnels, others = [*tunnels, *ways_out], [*others, *ways_out]
+
     def common(site):
         """What the ants at work have done so far counts at once, for the eye only."""
         near, far = under_way(site, now)
@@ -89,7 +101,7 @@ def plans(player, instance, now):
         else:
             site.work = site.work + near if site.hollow else min(site.work + near, (site.labour if site.type.passage else site.rubble) - 1)
         return {'id': site.pk, 'tiny': site.tiny, 'progress': round(min(1, site.progress), 3), 'filling': site.filling,
-                'heaps': [[round(x), round(y), round(angle, 2)] for _, (x, y), angle in heaps(site)]}
+                'foreign': site in others, 'heaps': [] if site in others else [[round(x), round(y), round(angle, 2)] for _, (x, y), angle in heaps(site)]}
 
     def ways(room):
         """Galleries that still meet in the middle of a room while it is filled in."""
