@@ -2291,6 +2291,11 @@ class WorldTests(TestCase):
         self.assertEqual(find()['id'], ants[1].sha)
         Unit.objects.filter(pk__in=[a.pk for a in ants]).update(quest=Quest.objects.create(kind='chain'))
         self.assertIsNone(find())
+        # The button goes away with the last of them.
+        rested = lambda: self.client.get(f'/api/instances/{self.interior.sha}/state/').json()['resting']
+        self.assertFalse(rested())
+        Unit.objects.filter(pk=ants[1].pk).update(quest=None, action='', idle_until=1e12)
+        self.assertTrue(rested())
 
     # ------------------------------------------------------------ traffic
 

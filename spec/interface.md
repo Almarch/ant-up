@@ -53,6 +53,20 @@ Left click goes and collects, right click acts.
 - A bush turns see-through when it hides the selected ant, and gradually when zooming in (from zoom 0.8 to 1.2), so that nothing gets lost underneath. From zoom 1, a click on a bush
   sends the ant under it, and a click on its middle makes it climb; further away, the whole bush does.
 
+## Fingers
+
+The same page, in the browser of a phone or a tablet. **Nothing is added for the mouse**: what follows only shows for fingers (`pointer: coarse`), and on small screens (760 px wide or 500 px high at most).
+
+- **A touch is a left click.** What is under a finger is looked for a little further around than under a pointer.
+- **The target is the right click**, whatever it does: grab, drop, attack, carve, cut, dig. It sits beside the X as long as an ant is selected: both are large, in the lower third of the screen, where the thumb falls. Press it, and the next touch acts; it then goes off, so that no leaf is cut by mistake.
+  Where there is nothing to act on, a red ring shows, and it stays on.
+- **A long press** (450 ms) acts at once, without the target.
+- One finger moves the view, two fingers zoom. With a tool, one finger moves the sketch, two fingers the map, and the target turns into an arrow that takes the last bend back.
+- **An eye** comes beside the X when the selected ant is out of sight, and brings the view back to it. There are no shortcuts with digits.
+
+On a small screen, each button keeps its place, and **the floors are folded too**, behind the current one. A cross at the end of the row of tools folds them.
+The status bar shrinks as much as needed to stay clear of the floors, however large the stocks. On the first screen, the three heads stand in a row, the dark ant first; a first touch on a head tells about the species, and a button starts the game.
+
 ## Status bar
 
 Five icons sum up the colony, without any limit.
@@ -74,16 +88,20 @@ Thief ants count sugar and proteins with one decimal. A stock turns red at zero;
 | Button | What it does |
 | --- | --- |
 | A meadow with a flower, then −1, −2, −3 on darker and darker earth, one above the other at the top right | switch between the garden and the floors |
-| An ant looking up at a red question mark | selects a worker or a major at rest (no quest, no order, no load), wherever it is, and goes to it. Again for the next one |
+| An ant looking up at a red question mark | selects a worker or a major at rest (no quest, no order, no load), wherever it is, and goes to it. Again for the next one. Hidden while there is none |
 | The queen from the side, looking at her egg | selects the queen, and goes to her. Again for the next one, if there are several |
 | An open book, with an ant on its page, at the bottom right | opens the wiki in a tab beside the game |
-| A shovel | builds a room, or changes the use of one, underground |
-| A dotted path, underground | digs a gallery |
+| A shovel, underground | unfolds the four building tools. Green while one is held: it then puts it away |
+| The same shovel, first of the four | builds a room, or changes the use of one |
+| A dotted path | digs a gallery |
 | Steps with an arrow | builds stairs, up or down. The only building button in the garden, where they [only go down](anthill.md#digging-from-the-garden) |
-| A heap with an arrow, underground | fills in a room or a gallery |
+| A heap with an arrow | fills in a room or a gallery |
+| An egg with its dark spot, under the shovel or the stairs | opens the panel of the selected queen. Red when she lacks winged ants |
 | The large X at the bottom | deselects the ant, or puts the tool away |
 
-**The queen's panel** opens when she is selected: eggs, majors. It says in red when she is stuck: full room, or missing winged ants. See [Laying](colony.md#laying). Amazons have no slider for majors, and that of thief ants sets the share of queens.
+**Tools and sliders stay folded** until their button is pressed, one at a time. A tool chosen, or a click on the map, folds them again. The floors always show, but on [small screens](#fingers).
+
+**The queen's panel** opens with the egg: eggs, majors. It says in red when she is stuck: full room, or missing winged ants. See [Laying](colony.md#laying). Amazons have no slider for majors, and that of thief ants sets the share of queens.
 
 ## Development tools
 

@@ -1,8 +1,16 @@
 * { box-sizing: border-box; }
 
+:root { --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); --top: env(safe-area-inset-top, 0px); }
 body {
   margin: 0;
   height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   overflow: hidden;
   font: 600 14px/1.4 Quicksand, Nunito, 'Segoe UI', system-ui, sans-serif;
   color: #41352a;
@@ -11,7 +19,7 @@ body {
 body[data-kind='exterior'] { background: #a9bf80; }
 body[data-kind='plant'] { background: #17301a; }
 
-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
 #stage { touch-action: none; }
 
 /* World-space DOM layer: same camera as the canvases, between ground and units. */
@@ -22,35 +30,38 @@ canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
   border-radius: 999px;
   box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
 }
-#status { position: fixed; left: 16px; top: 16px; padding: 6px 18px; display: flex; align-items: center; gap: 18px; }
+#status { position: fixed; left: 16px; top: 16px; width: max-content; transform-origin: 0 50%; padding: 6px 18px; display: flex; align-items: center; gap: 18px; }
 #trial { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); margin: 0; padding: 10px 22px; font-weight: 600; color: #fff; background: #b3402f; border-radius: 999px; }
 #trial[hidden] { display: none; }
 .stock { display: flex; align-items: center; gap: 6px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .stock svg { width: 26px; height: 26px; }
-#idle, #queen, #wiki, #deselect, #workshop > details > summary, #workshop > button {
+#idle, #queen, #wiki, #works, #eggs, #hand > *, #workshop > details > summary, #workshop > button {
   position: fixed; left: 16px; width: 64px; height: 64px; padding: 7px; cursor: pointer;
   background: rgba(252, 247, 234, .9); border: 0; border-radius: 50%; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
 }
 #idle, #queen { top: 68px; }
-#queen { left: 92px; }
+#idle { left: 92px; }
 #wiki { left: auto; right: 16px; bottom: 16px; }
-#deselect { left: 50%; bottom: 22px; transform: translateX(-50%); }
+#hand > * { position: static; }
 #workshop summary { list-style: none; }
-#build { top: 142px; }
-#workshop > [value=tunnel] { top: 216px; }
-#stairs { top: 290px; }
-#workshop > [value=fill] { top: 364px; }
-#workshop.garden > :not(:has(#stairs)) { display: none; }
-#workshop.garden #stairs { top: 142px; }
+/* The shovel unfolds the tools, in a row that starts at its place. */
+#works, #workshop #build, #workshop #stairs, #workshop > [value] { top: 142px; }
+#workshop > [value=tunnel] { left: 92px; }
+#workshop #stairs { left: 168px; }
+#workshop > [value=fill] { left: 244px; }
+#workshop #fold { display: none; }
+#eggs { top: 216px; }
+#workshop:not(.garden, .open), #workshop.garden > :not(:has(#stairs)), body:has(#workshop.open) :is(#works, #eggs) { display: none; }
+#workshop.garden #stairs { left: 16px; }
 #workshop div {
-  position: fixed; left: 92px; top: 142px; padding: 10px; width: 180px; display: grid; gap: 4px;
+  position: fixed; left: 16px; top: 216px; padding: 10px; width: 180px; display: grid; gap: 4px;
   background: rgba(252, 247, 234, .9); border-radius: 18px; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
 }
 #workshop div button, #workshop div summary {
   font: inherit; color: inherit; text-align: left; padding: 6px 12px; cursor: pointer;
   background: none; border: 0; border-radius: 999px;
 }
-#stairs + div { top: 290px; }
+#stairs + div { left: 168px; }
 #workshop div details { position: relative; }
 #workshop div summary::after { content: '▸'; float: right; }
 #workshop div details div { position: absolute; left: calc(100% + 16px); top: -10px; width: 130px; }
@@ -58,8 +69,8 @@ canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
 #workshop div button.chosen, #dev .chosen { background: #6f9152; color: #fff; }
 #workshop > details > summary.chosen, #workshop > button.chosen { background: #cfe3b4; box-shadow: 0 0 0 4px #6f9152; }
 #workshop[hidden], #deselect[hidden] { display: none; }
-#idle:hover, #queen:hover, #wiki:hover, #deselect:hover, #workshop > details > summary:hover, #workshop > button:hover { background: #fff; }
-#idle svg, #queen svg, #wiki svg, #deselect svg, #workshop svg { display: block; width: 100%; height: 100%; }
+#idle:hover, #queen:hover, #wiki:hover, #works:hover, #eggs:hover, #deselect:hover, #workshop > details > summary:hover, #workshop > button:hover { background: #fff; }
+#idle svg, #queen svg, #wiki svg, #works svg, #eggs svg, #hand svg, #workshop svg { display: block; width: 100%; height: 100%; }
 .stock.empty { color: #b3261e; }
 /* Clicks go through its empty parts, to the map. */
 #corner { position: fixed; right: 16px; top: 16px; display: flex; align-items: flex-start; gap: 14px; pointer-events: none; }
@@ -94,11 +105,11 @@ nav a:hover { filter: brightness(1.12); }
 nav a.here { box-shadow: 0 0 0 4px #6f9152; }
 
 #laying {
-  position: fixed; right: 86px; top: 16px; padding: 14px 18px; width: 260px;
+  position: fixed; left: 92px; top: 142px; padding: 14px 18px; width: 260px;
   display: grid; gap: 8px;
   background: rgba(252, 247, 234, .9); border-radius: 18px; box-shadow: 0 4px 18px rgba(30, 20, 10, .22);
 }
-#laying[hidden] { display: none; }
+#laying:not(.open), #laying[hidden] { display: none; }
 #laying label { display: flex; flex-wrap: wrap; justify-content: space-between; }
 #laying input { width: 100%; margin: 2px 0 0; accent-color: #6f9152; }
 #laying label[hidden] { display: none; }
@@ -106,3 +117,62 @@ nav a.here { box-shadow: 0 0 0 4px #6f9152; }
 #laying output { font-weight: 500; }
 #laying label:has(:disabled) { opacity: .45; }
 #laying small { color: #82705a; font-weight: 500; }
+
+/* What goes with the selected ant. Fingers have no right click, and nothing hovers: they get more buttons. */
+#hand { position: fixed; left: 50%; bottom: calc(22px + var(--bottom)); transform: translateX(-50%); display: flex; gap: 14px; }
+#centre, #act { display: none; }
+#act:not(.undo) .undo, #act.undo svg > g { display: none; }
+#act.chosen, #eggs.chosen, #works.chosen { background: #cfe3b4; box-shadow: 0 0 0 4px #6f9152; }
+#eggs.warning { background: #f6cfc8; box-shadow: 0 0 0 4px #b3261e; }
+@media (pointer: coarse), (max-width: 760px), (max-height: 500px) {
+  #act:not([hidden]), #centre:not([hidden]) { display: block; }
+}
+
+/* Small screens: the same places, with the levels folded behind the current one. */
+@media (max-width: 760px), (max-height: 500px) {
+  #status { left: calc(10px + var(--left)); top: calc(10px + var(--top)); padding: 5px 12px; gap: 10px; }
+  #status strong { display: none; }
+  .stock { gap: 4px; font-size: 14px; }
+  .stock svg { width: 20px; height: 20px; }
+  #trial { top: auto; bottom: calc(var(--low) + var(--thumb) + 18px); padding: 7px 16px; white-space: nowrap; }
+
+  #queen, #idle, #works, #eggs, #wiki, #workshop > details > summary, #workshop > button { width: 48px; height: 48px; padding: 6px; }
+  #queen, #idle { top: calc(54px + var(--top)); }
+  #queen, #works, #eggs { left: calc(10px + var(--left)); }
+  #idle { left: calc(68px + var(--left)); }
+  #eggs { top: calc(170px + var(--top)); }
+  #wiki { right: calc(10px + var(--right)); bottom: calc(10px + var(--bottom)); }
+  :root { --thumb: min(96px, 27vw); --low: calc(18vh + var(--bottom)); }
+  #hand { bottom: var(--low); }
+  #hand > * { width: var(--thumb); height: var(--thumb); padding: 18px; }
+
+  #corner { right: calc(10px + var(--right)); top: calc(10px + var(--top)); }
+  nav a { width: 48px; height: 48px; font-size: 18px; }
+  nav .here { order: -1; }
+  nav:not(.open) a:not(.here, nav:not(:has(.here)) > :first-child) { display: none; }
+
+  #works, #workshop #build, #workshop #stairs, #workshop > [value] { top: calc(112px + var(--top)); }
+  body:has(#laying.open:not([hidden])) #trial { display: none; }
+  #workshop #build { left: calc(10px + var(--left)); }
+  #workshop > [value=tunnel] { left: calc(68px + var(--left)); }
+  #workshop #stairs { left: calc(126px + var(--left)); }
+  #workshop > [value=fill] { left: calc(184px + var(--left)); }
+  #workshop.open #fold { display: block; left: calc(242px + var(--left)); top: calc(112px + var(--top)); }
+  #workshop.garden #stairs { left: calc(10px + var(--left)); }
+  #workshop > details > div {
+    left: calc(10px + var(--left)); top: calc(170px + var(--top)); width: 222px;
+    max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); overflow: auto; overscroll-behavior: contain;
+  }
+  #workshop div button, #workshop div summary { min-height: 40px; padding: 6px 12px; font-size: 15px; }
+  #workshop div summary { line-height: 28px; }
+  #workshop div details div { position: static; width: auto; padding: 0 0 4px 12px; background: none; box-shadow: none; }
+
+  #laying { left: calc(68px + var(--left)); top: calc(112px + var(--top)); width: min(300px, calc(100vw - 78px)); padding: 10px 18px; gap: 4px; }
+  #laying strong { display: none; }
+  #laying input { height: 28px; }
+}
+@media (max-height: 500px) {
+  :root { --thumb: 72px; --low: calc(14px + var(--bottom)); }
+  #hand > * { padding: 13px; }
+  #workshop > details > div { left: calc(310px + var(--left)); top: calc(10px + var(--top)); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+}

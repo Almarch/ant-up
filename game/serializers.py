@@ -5,6 +5,7 @@ from base64 import b64encode
 from django.db.models import Count, F, Q
 
 from .building import choices, floor, heaps, place_at, remembered, sight, sketched, under_way, within
+from .collective import resting
 from .combat import FIGHTING, in_contact
 from .economy import heirless, in_royal_chamber, milled_seed, millers, own_brood, royals
 from .fog import explored, eyes, in_sight, lookouts, shape
@@ -239,6 +240,7 @@ def state(instance, player, now, known=None):
         },
         'heirless': heirless(player),
         'trial': player.trial_until,
+        'resting': any(True for _ in resting(player, now)),
         'laying': [{'queen': queen.sha, 'instance': address(queen.instance), 'minutes': laying and laying.minutes, 'majors': laying.majors if laying else 0,
                     'royal': in_royal_chamber(queen)}
                    for queen in player.units.filter(type__slug__in=QUEENS).select_related('room__type', 'instance')

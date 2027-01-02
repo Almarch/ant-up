@@ -14,8 +14,12 @@ const { kind, unitTypes } = layout;
 const sun = kind !== 'interior';
 const props = document.getElementById('props');
 const deselect = document.getElementById('deselect');
+const idleButton = document.getElementById('idle');
 const laying = document.getElementById('laying');
 const workshop = document.getElementById('workshop');
+const [works, eggs, centre, actButton] = ['works', 'eggs', 'centre', 'act'].map((id) => document.getElementById(id));
+const nav = document.querySelector('nav');
+const small = matchMedia('(max-width: 760px), (max-height: 500px)');
 const fogButton = document.getElementById('fog');
 const { minutes: paceSlider, majors: majorSlider } = laying.elements;
 const ground = document.getElementById('ground');
@@ -48,6 +52,14 @@ const MAX_ZOOM = 12;
 
 const gameTime = () => latest + (performance.now() - latestAt) / 1000 * layout.clockSpeed;
 
+/** The stocks grow: their bar shrinks rather than run under the levels. */
+const bar = document.getElementById('status');
+const fit = new ResizeObserver(() => {
+  bar.style.scale = Math.min(1, (nav.getBoundingClientRect().left - bar.offsetLeft - 10) / bar.offsetWidth);
+});
+fit.observe(bar);
+fit.observe(document.body);
+
 async function refresh() {
   const response = await fetch(`/api/instances/${layout.id}/state/?${new URLSearchParams({ page, got, ...(selected && { selected }), ...(fog && { explored: fog.version }) })}`);
   if (response.status === 404 && kind === 'plant') enter({ kind: 'exterior' }, selected);   // it has wilted
@@ -63,6 +75,7 @@ async function refresh() {
   heirless = state.heirless;
   trial = state.trial;
   shortcuts = state.shortcuts;
+  idleButton.hidden = !state.resting;
   lockMajors();
   for (const [name, amount] of Object.entries(state.stocks)) {
     const stock = document.getElementById(name);
@@ -161,23 +174,24 @@ function hurry() {
   if (trial) note.textContent = `Give your queen an order: ${Math.max(0, Math.ceil(trial - gameTime()))} s left`;
 }
 
-/** Selects the ant followed from the previous instance. */
+/** Selects the ant followed from the previous instance, unless it has gone further meanwhile. */
 function welcome() {
   const ant = units.get(location.hash.slice('#ant='.length));
-  if (!ant) return;
   history.replaceState(null, '', location.pathname);
-  focusOn(ant);
+  if (ant) focusOn(ant);
 }
 
 /** Selects an ant wherever it is. */
-function join(id, instance) {
-  if (instance.id !== layout.id) enter(instance, id);
-  else focusOn(units.get(id));
+async function join(id, instance) {
+  if (instance.id !== layout.id) return enter(instance, id);
+  if (!units.has(id)) await refresh();   // it has just come in
+  if (units.has(id)) focusOn(units.get(id));
 }
 
 function focusOn(ant) {
   select(ant);
-  Object.assign(camera, { x: ant.x, y: ant.y, zoom: isThief(ant) ? 4 : 1.2 });
+  place(ant, gameTime(), 0);   // where it is by now, not where it set off
+  Object.assign(camera, { x: ant.sx, y: ant.sy, zoom: (isThief(ant) ? 4 : 1.2) * (small.matches ? .75 : 1) });
   moveCamera();
 }
 
@@ -866,10 +880,13 @@ let perch = null;      // stalactite that a click would send the ant to
 let marker = null;
 let drag = null;
 let nectar = null;     // aphid whose drop a left click would collect
+let touch = false;     // whether the last pointer was a finger
+let armed = false;     // whether the next touch acts, as a right click does
+const reach = () => (touch ? 26 : 16) / camera.zoom;
 
 /** Panel of the queen: minutes between two eggs, and share of the majors among them. */
 function showLaying(unit) {
-  laying.hidden = !unit?.type.endsWith('queen') || !unit.mine;
+  laying.hidden = eggs.hidden = !unit?.type.endsWith('queen') || !unit.mine;
   if (laying.hidden) return;
   const { minutes, majors } = queens.find((queen) => queen.queen === unit.id);
   paceSlider.value = minutes ? Math.log(minutes) / Math.log(layout.maxLayingMinutes) * 100 : 100;
@@ -884,7 +901,7 @@ function lockMajors() {
   const queen = queens.find((one) => one.queen === selected);
   majorSlider.disabled = !queen?.royal || heirless;
   laying.lastElementChild.textContent = heirless ? 'Not enough winged ants in the princely chamber: she lays nothing else.' : majorSlider.parentElement.hidden ? '' : `${layout.thief ? 'Queens' : 'Majors'}: only in the royal chamber.`;
-  laying.classList.toggle('warning', heirless);
+  for (const one of [laying, eggs]) one.classList.toggle('warning', heirless);
 }
 
 // Logarithmic slider, from 1 minute to the longest interval, which means never.
@@ -907,7 +924,7 @@ laying.addEventListener('input', showSliders);
 paceSlider.addEventListener('change', () => post(units.get(selected), 'laying', { minutes: chosenPace() }));
 majorSlider.addEventListener('change', () => post(units.get(selected), 'laying', { majors: Number(majorSlider.value) }));
 
-document.getElementById('idle').addEventListener('click', async () => {
+idleButton.addEventListener('click', async () => {
   const { ant } = await (await fetch(`/api/idle/?after=${selected ?? ''}`)).json();
   if (ant) join(ant.id, ant.instance);
 });
@@ -948,6 +965,7 @@ function select(unit) {
   if (selected !== null && units.has(selected)) units.get(selected).selected = false;
   selected = unit ? unit.id : null;
   prey = nectar = null;
+  armed = false;
   showLaying(unit);
   deselect.hidden = !unit && !tool;
   if (unit) unit.selected = true;
@@ -960,6 +978,9 @@ let pointer = [0, 0];
 
 function take(name, path = []) {
   tool = name && { name, path };
+  armed = false;
+  if (name) unfold();   // the map is what matters now
+  works.classList.toggle('chosen', Boolean(name));
   for (const button of workshop.querySelectorAll('button')) button.classList.toggle('chosen', button.value === name);
   const stairs = Boolean(name?.startsWith('stairs'));
   document.getElementById('stairs').classList.toggle('chosen', stairs);
@@ -991,7 +1012,7 @@ if (kind !== 'plant') {
     }
     menu.lastElementChild.append(entry(type, choice));
   }
-  for (const button of workshop.querySelectorAll('button')) {
+  for (const button of workshop.querySelectorAll('button[value]')) {
     button.addEventListener('click', () => take(tool?.name === button.value ? null : button.value));
   }
   workshop.hidden = false;
@@ -1003,6 +1024,22 @@ if (kind !== 'plant') {
     });
   }
 }
+
+/** The building tools and the sliders of the queen are folded behind one button each. So are the levels, on a small screen. */
+function unfold(panel) {
+  for (const one of [nav, workshop, laying]) one.classList.toggle('open', one === panel && !one.classList.contains('open'));
+  for (const menu of workshop.querySelectorAll('details')) menu.open = false;
+  eggs.classList.toggle('chosen', laying.classList.contains('open'));
+}
+nav.addEventListener('click', (event) => {
+  if (!small.matches || !event.target.closest('.here')) return;
+  event.preventDefault();
+  unfold(nav);
+});
+works.hidden = kind !== 'interior';
+works.addEventListener('click', () => (tool ? take(null) : unfold(workshop)));
+eggs.addEventListener('click', () => unfold(laying));
+document.getElementById('fold').addEventListener('click', () => unfold());
 
 const nearLine = (point, { line, tiny }) => line.some(([x, y]) => Math.hypot(x - point[0], y - point[1]) < (tiny ? 15 : 40));
 
@@ -1016,7 +1053,7 @@ function placeAt([x, y]) {
 async function useTool(point) {
   const { name, path, bent } = tool;
   // A double click ends a gallery in the earth.
-  const ends = path.length > 1 && performance.now() - bent < 450 && Math.hypot(point[0] - path.at(-1)[0], point[1] - path.at(-1)[1]) * camera.zoom < 12;
+  const ends = path.length > 1 && performance.now() - bent < 450 && Math.hypot(point[0] - path.at(-1)[0], point[1] - path.at(-1)[1]) * camera.zoom < (touch ? 30 : 12);
   if (name === 'tunnel' && !ends) {
     const place = placeAt(point);
     if (!path.length && !place) {
@@ -1110,7 +1147,7 @@ function unitAt([x, y]) {
     if (!commandable(unit)) continue;
     const [mx, my] = middle(unit);
     const d = Math.hypot(mx - x, my - y);
-    if (d < Math.max(REACH[unit.type] || 25, 16 / camera.zoom) && d < bestDistance) [best, bestDistance] = [unit, d];
+    if (d < Math.max(REACH[unit.type] || 25, reach()) && d < bestDistance) [best, bestDistance] = [unit, d];
   }
   return best;
 }
@@ -1118,10 +1155,10 @@ function unitAt([x, y]) {
 /** Aphid whose drop a left click would collect. */
 function nectarAt([x, y], ant) {
   if (!unitTypes[ant.type].canCarry || isAmazon(ant) || cargoOf(ant)) return null;
-  const reach = Math.max(16 * grain(ant), 16 / camera.zoom);
+  const radius = Math.max(16 * grain(ant), reach());
   return [...units.values()].filter((u) => u.ripeness === 1 && !u.carrier && isMealybug(u) === isThief(ant))
     .map((u) => [u, Math.min(Math.hypot(u.sx - x, u.sy - y), Math.hypot(honeydewSpot(u)[0] - x, honeydewSpot(u)[1] - y))])
-    .filter(([, d]) => d < reach).sort((a, b) => a[1] - b[1])[0]?.[0] ?? null;
+    .filter(([, d]) => d < radius).sort((a, b) => a[1] - b[1])[0]?.[0] ?? null;
 }
 
 /** Heap of earth under the point, where an ant can be put to work. */
@@ -1166,7 +1203,7 @@ function preyAt([x, y], ant) {
     if (category === 'aphid' && isMealybug(thing) !== isThief(ant)) continue;
     const feast = isThief(ant) && thing.type === 'dead_springtail';   // carried whole
     if (isThief(ant) && category === 'item' && !thing.left && thing.type !== 'soil') continue;
-    consider(thing, enemy ? 'hunt' : thing.left && !feast ? 'carve' : grindable(thing) ? 'grind' : 'grab', [thing.sx, thing.sy], Math.max(reachOf(thing) || 16, 16 / camera.zoom));
+    consider(thing, enemy ? 'hunt' : thing.left && !feast ? 'carve' : grindable(thing) ? 'grind' : 'grab', [thing.sx, thing.sy], Math.max(reachOf(thing) || 16, reach()));
   }
   if (isAmazon(ant) || !unitTypes[ant.type].canCarry) return best;
   const heap = heapAt([x, y]);
@@ -1240,46 +1277,117 @@ async function click(point) {
   }
 }
 
+/** Returns whether there was something to do there. */
 async function rightClick(point) {
   const unit = units.get(selected);
-  if (!unit) return;
+  if (!unit) return false;
   if (cargoOf(unit) && !(unitTypes[unit.type].canCarry && heapAt(point))) {
     marker = { x: point[0], y: point[1], life: 1 };
     crossing.delete(unit.id);
-    await order(unit, { action: 'drop', x: point[0], y: point[1] });
-    return;
+    return order(unit, { action: 'drop', x: point[0], y: point[1] });
   }
   const target = lifts(unit) && preyAt(point, unit);
-  if (!target) return;
+  if (!target) return false;
   prey = null;
   const { thing, action } = target;
   crossing.delete(unit.id);
-  await order(unit, ['dig', 'loot'].includes(action) ? { action, x: point[0], y: point[1] } : action === 'cut' ? { action, leaf: thing.id } : thing.itemId ? { action, item: thing.itemId } : { action, unit: thing.id });
+  return order(unit, ['dig', 'loot'].includes(action) ? { action, x: point[0], y: point[1] } : action === 'cut' ? { action, leaf: thing.id } : thing.itemId ? { action, item: thing.itemId } : { action, unit: thing.id });
+}
+
+/** What the pointer is over. */
+function hover(point) {
+  hovered = unitAt(point);
+  const ant = units.get(selected);
+  doorway = portalAt(point) || (!hovered && !(ant && closeUp()) && bushAt(point));
+  prey = ant && lifts(ant) ? (cargoOf(ant) ? unitTypes[ant.type].canCarry && heapAt(point) : preyAt(point, ant)) : null;
+  nectar = ant ? nectarAt(point, ant) : null;
+  perch = perchAt(point, ant);
+}
+
+/** Moves the view, so that a point of the world is under a point of the screen. */
+function pin([x, y], { clientX, clientY }) {
+  camera.x = x - (clientX - view.width / 2) / camera.zoom;
+  camera.y = y - (clientY - view.height / 2) / camera.zoom;
+  moveCamera();
+}
+
+/** A touch that acts. When there is nothing to act on, the button stays on for another try. */
+async function act(point) {
+  pointer = point;
+  armed = false;
+  if (!await rightClick(point) && units.has(selected)) {
+    armed = true;
+    marker = { x: point[0], y: point[1], life: 1, refused: true };
+  }
+}
+
+const fingers = new Map();
+let pinch = null;      // two fingers: { gap, zoom, held }, with the point of the world held between them
+const between = () => {
+  const [a, b] = [...fingers.values()];
+  return { gap: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 };
+};
+
+function release(event) {
+  fingers.delete(event.pointerId);
+  clearTimeout(drag?.press);
+  drag = pinch = null;
+  if (touch) hovered = prey = nectar = doorway = perch = null;   // a finger does not hover
 }
 
 stage.addEventListener('pointerdown', (event) => {
   if (event.button) return;
   stage.setPointerCapture(event.pointerId);
-  drag = { x: event.clientX, y: event.clientY, cx: camera.x, cy: camera.y, moved: false };
+  touch = event.pointerType === 'touch';
+  const point = toWorld(event);
+  drag = { x: event.clientX, y: event.clientY, cx: camera.x, cy: camera.y, moved: fingers.size > 0 };
+  unfold();
+  if (!touch) return;
+  pointer = point;
+  fingers.set(event.pointerId, event);
+  if (fingers.size > 1) {
+    release({});
+    const { gap, ...middle } = between();
+    pinch = { gap, zoom: camera.zoom, held: toWorld(middle) };
+  } else if (!tool) {
+    hover(point);
+    // A long press acts, without the button.
+    const pressed = drag;
+    drag.press = setTimeout(() => {
+      if (!units.has(selected)) return;
+      pressed.moved = pressed.still = true;
+      navigator.vibrate?.(15);
+      act(point).then(() => { armed = false; });
+    }, 450);
+  }
 });
 stage.addEventListener('pointermove', (event) => {
+  if (fingers.has(event.pointerId)) fingers.set(event.pointerId, event);
+  if (pinch) {
+    const { gap, ...middle } = between();
+    camera.zoom = clamp(pinch.zoom * gap / pinch.gap, .2, MAX_ZOOM);
+    pin(pinch.held, middle);
+    return;
+  }
   if (!drag) {
+    if (event.pointerType === 'touch') return;
+    touch = false;
     const point = toWorld(event);
     pointer = point;
     if (tool) return;
-    hovered = unitAt(point);
-    const ant = units.get(selected);
-    doorway = portalAt(point) || (!hovered && !(ant && closeUp()) && bushAt(point));
-    prey = ant && lifts(ant) ? (cargoOf(ant) ? unitTypes[ant.type].canCarry && heapAt(point) : preyAt(point, ant)) : null;
-    nectar = ant ? nectarAt(point, ant) : null;
-    perch = perchAt(point, ant);
+    hover(point);
     stage.style.cursor = hovered || doorway || nectar || perch || prey?.heap || crossAt(point) ? 'pointer' : selected ? 'crosshair' : 'grab';
+    return;
+  }
+  if (touch && tool) {   // one finger moves the sketch, two move the map
+    pointer = toWorld(event);
     return;
   }
   const dx = event.clientX - drag.x;
   const dy = event.clientY - drag.y;
-  drag.moved ||= Math.hypot(dx, dy) > 6;
-  if (drag.moved) {
+  drag.moved ||= Math.hypot(dx, dy) > (touch ? 10 : 6);
+  if (drag.moved && !drag.still) {
+    clearTimeout(drag.press);
     camera.x = drag.cx - dx / camera.zoom;
     camera.y = drag.cy - dy / camera.zoom;
     moveCamera();
@@ -1287,23 +1395,46 @@ stage.addEventListener('pointermove', (event) => {
 });
 stage.addEventListener('pointerup', (event) => {
   const { moved } = drag || { moved: true };
-  drag = null;
-  if (!moved) (tool ? useTool : click)(toWorld(event));
+  release(event);
+  if (moved) return;
+  const point = toWorld(event);
+  if (touch) pointer = point;
+  (tool ? useTool : armed && !crossAt(point) ? act : click)(point);
 });
-stage.addEventListener('pointercancel', () => { drag = null; });
+stage.addEventListener('pointercancel', release);
 stage.addEventListener('wheel', (event) => {
   event.preventDefault();
-  const [x, y] = toWorld(event);
+  const point = toWorld(event);
   camera.zoom = clamp(camera.zoom * Math.exp(-event.deltaY * .0012), .2, MAX_ZOOM);
-  camera.x = x - (event.clientX - view.width / 2) / camera.zoom;
-  camera.y = y - (event.clientY - view.height / 2) / camera.zoom;
-  moveCamera();
+  pin(point, event);
 }, { passive: false });
 stage.addEventListener('contextmenu', (event) => {
   event.preventDefault();
+  if (touch) return;   // some phones send one after a long press
   if (tool) stepBack();
   else rightClick(toWorld(event));
 });
+actButton.addEventListener('click', () => {
+  if (tool) stepBack();
+  else armed = !armed;
+});
+centre.addEventListener('click', recentre);
+
+function recentre() {
+  const unit = units.get(selected);
+  if (!unit) return;
+  [camera.x, camera.y] = [unit.sx, unit.sy];
+  moveCamera();
+}
+
+/** The buttons that depend on the selected ant, and on where it is. */
+function showActions(chosen, { x0, y0, x1, y1 }) {
+  actButton.hidden = tool ? !tool.path.length : !chosen || !lifts(chosen);
+  actButton.classList.toggle('undo', Boolean(tool));
+  actButton.classList.toggle('chosen', armed);
+  centre.hidden = !chosen || chosen.sx > x0 && chosen.sx < x1 && chosen.sy > y0 && chosen.sy < y1;
+}
+
 addEventListener('keydown', (event) => {
   // By the place of the key: digits need Shift on some keyboards.
   const [, digit] = event.code.match(/^(?:Digit|Numpad)(\d)$/) || [];
@@ -1314,11 +1445,7 @@ addEventListener('keydown', (event) => {
   }
   if (event.code === 'Space') {
     event.preventDefault();   // it would press the last button again
-    const unit = units.get(selected);
-    if (unit) {
-      [camera.x, camera.y] = [unit.sx, unit.sy];
-      moveCamera();
-    }
+    recentre();
   }
   if (event.key !== 'Escape') return;
   if (tool) take(null);
@@ -1418,6 +1545,7 @@ function frame(t) {
   visible.filter((unit) => unit.mine && unit.shortcut !== null).forEach(drawShortcut);
 
   const chosen = units.get(selected);
+  showActions(chosen, rect);
   // Bushes fade as the view closes in.
   const veil = 1 - .55 * clamp((camera.zoom - .8) / .4, 0, 1);
   const crowded = bushes.filter((bush) => bush.canvas).length > 20;

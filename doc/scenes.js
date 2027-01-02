@@ -183,6 +183,7 @@ for (const figure of document.querySelectorAll('[data-scene]')) {
   const canvas = figure.querySelector('canvas');
   scenes.set(canvas, {
     ground, zoom, rise, far,
+    frame: figure.closest('.full') ? 736 : figure.closest('.square') ? 620 : figure.closest('.large') ? 400 : 236,   // the width it is meant for: smaller figures show as much, from further away
     units: units.map(({ dx = 0, dy = 0, ...unit }, i) => ({
       id: i + 1, phase: 7 + i * 13, angle: 0, stride: 0, honeydew: 0, ripeness: 0, moving: false, dx, dy, category: categoryOf(unit.type), ...unit,
     })),
@@ -211,11 +212,12 @@ function paint(canvas, scene, t, dt) {
     first.eating = !first.moving;
     scene.far = (Math.floor(thirds) + step - 1) * 100 / 3 - 12;
   } else if (first.moving && !first.side && !first.walks && !first.roams && !first.files && !first.falls && !first.hauls && !first.raids) scene.far += (first.speed || 60) * dt * (Math.cos(first.angle) < 0 ? -1 : 1);
-  const [halfW, halfH] = [width / 2 / scene.zoom, height / 2 / scene.zoom];
+  const zoom = scene.zoom * Math.min(1, width / scene.frame);
+  const [halfW, halfH] = [width / 2 / zoom, height / 2 / zoom];
   // The hole stays at the left edge, whatever the width: all the rest is for the file.
   const x = scene.ground === 'burrow' ? hole.x + halfW - 58 : 1000 + scene.far % 30000;
   const rect = { x0: x - halfW, x1: x + halfW, y0: 1000 - halfH * 1.5, y1: 1000 + halfH * 2.2 };
-  const k = scene.zoom * ratio;
+  const k = zoom * ratio;
   ctx.setTransform(k, 0, 0, k, canvas.width / 2 - x * k, canvas.height / 2 - 1000 * k);
   if (scene.ground === 'branch') ctx.translate(0, halfH * (.45 - scene.rise));
   ctx.save();
@@ -411,7 +413,7 @@ for (const figure of document.querySelectorAll('[data-plant]')) {
   still(figure, 860, 800, (ctx) => {
     ctx.fillStyle = '#c3d295';
     ctx.fillRect(-2000, -2000, 4000, 4000);
-    const { canvas, half } = plantSprite({ radius: 290, seed: 12, leaves: 5, kind: figure.dataset.plant, stage: figure.dataset.stage && Number(figure.dataset.stage) });
+    const { canvas, half } = plantSprite({ radius: 290, seed: 12, leaves: 5, kind: figure.dataset.plant });
     ctx.drawImage(canvas, -half, -half, half * 2, half * 2);
   });
 }

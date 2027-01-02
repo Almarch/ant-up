@@ -54,13 +54,14 @@
       </section>
       <p id="refusal"></p>
     </div>
+    <button id="play" type="button" hidden>Play</button>
   </main>
   <main id="gift" hidden>
     <h1>This token is your colony</h1>
     <p><output></output><button type="button">Copy</button></p>
     <p>It is the only way to come back from another browser. Keep it safe and keep it to yourself: whoever holds it leads your ants. <strong>It will never be shown again.</strong></p>
     <p class="warning"><strong>Come back at least every {{ rules.days_away }} days.</strong> After {{ rules.days_away }} days away, you lose your colony for good, and this token dies with it. So it does if you lose your last royal.</p>
-    <p class="warning"><strong>Your queen wants an order at once.</strong> You have {{ rules.order_within_seconds }} seconds from the moment you get in: click her, then click where she should go. Otherwise she leaves, and this token dies.</p>
+    <p class="warning"><strong>Your queen wants an order at once.</strong> You have {{ rules.order_within_seconds }} seconds from the moment you get in: select her, then choose where she should go. Otherwise she leaves, and this token dies.</p>
     <a href="{% url 'exterior' %}">I have kept it, let me in</a>
   </main>
   {{ refusals|json_script:"refusals" }}

@@ -55,7 +55,7 @@ Egg, larva, cocoon, adult. All of them are units: they can be picked up, moved, 
 
 ## Laying
 
-Select the queen to open her panel.
+Select the queen, then press the egg to open her panel.
 
 - **Pace**: a logarithmic slider from 1 to <b data-p="laying.max_minutes_between_eggs">300</b> minutes between two eggs, where <b data-p="laying.max_minutes_between_eggs">300</b>
   means never. She may lay anywhere.
@@ -99,7 +99,7 @@ The same rule holds for the dark ants and for the amazons, whose queen lays prin
 ### When they are missing
 
 - Below the due, **the queen lays nothing but winged ants**, wherever she is. This kills the economy: no worker replaces the dead, and each egg costs as much as a major.
-- Her panel is then locked and says why in red; the crown turns red. Only the pace stays adjustable, since a queen set to never lay would otherwise be stuck for good.
+- Her panel is then locked and says why in red; the egg that opens it and the crown turn red. Only the pace stays adjustable, since a queen set to never lay would otherwise be stuck for good.
 - It ends as soon as enough of them have reached the princely chamber. Without such a room it never ends: build it before the
   <b data-p="laying.ants_per_winged">100</b>th ant.
 
